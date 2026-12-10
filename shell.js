@@ -5,7 +5,8 @@
   const menu = $('#menu'), stage = $('#stage'), gameEl = $('#game'), grid = $('#grid'), wrap = $('#gridwrap');
   const panel = $('#panel'), sheet = $('#sheet'), bye = $('#bye'), menuBack = $('#menuBack'), menuTitle = $('#menuTitle'), levelbar = $('#levelbar');
   let curApi = null, playSec = 0, view = 'home', mapLevel = S.level, runId = 0;
-  S.plang = S.plang || 'vi';
+  S.plang = S.plang || ((navigator.language || '').toLowerCase().startsWith('vi') ? 'vi' : 'en');
+  const ART = BE.ART;
   const tr = (en, vi) => S.plang === 'vi' ? vi : en;
 
   let voiceUnlocked = false;
@@ -33,39 +34,63 @@
   }
   const starsFor = w => { const p = M.progress(w); return p >= 0.9 ? 3 : p >= 0.6 ? 2 : p > 0 ? 1 : 0; };
 
-  /* ---------- Home ---------- */
+  /* ---------- Home, map of worlds and the sticker book ---------- */
+  const spell = w => [...w].map(c => c === ' ' ? ' ' : `<span>${c}</span>`).join('');
+  const logoHtml = () => `<div class="logo" aria-label="Little Play English"><span class="l1" style="-webkit-text-stroke:0;color:inherit">${spell('Little Play')}</span><span class="l2" style="-webkit-text-stroke:0">${spell('English')}</span></div>`;
+  const NAMES = ['lion', 'elephant', 'giraffe', 'monkey', 'rabbit', 'bear', 'frog', 'butterfly', 'bee', 'turtle', 'fish', 'duck', 'rocket', 'train', 'helicopter', 'boat', 'strawberry', 'watermelon', 'balloon', 'cake', 'teddy bear', 'kite', 'flower', 'trophy'];
+  let sceneKey = null;
+  function menuScene(key) {
+    if (key === sceneKey) return; sceneKey = key;
+    menu.querySelectorAll('.scene').forEach(e => e.remove());
+    menu.insertBefore(ART.scene(key), menu.firstChild);
+  }
+  function bigButton(cls, icon, title, sub, fn) {
+    const b = document.createElement('button'); b.className = 'hbtn ' + cls;
+    b.innerHTML = `<span class="badge">${ART.icon(icon)}</span><span class="tx"><span class="lb">${title}</span><span class="sub">${sub}</span></span>`;
+    onTap(b, () => { Snd.click(); fn(); }); return b;
+  }
   function renderMenu() {
     grid.innerHTML = ''; grid.removeAttribute('style'); grid.className = view;
     levelbar.classList.toggle('hidden', view !== 'map'); menuBack.classList.toggle('hidden', view === 'home');
+    menu.classList.toggle('at-home', view === 'home');
     const open = BE.openMissions().length > 0;
     $('#mbadge').classList.toggle('hidden', !(open && view === 'home'));
+    const got = Math.min(S.stickers, ART.STICKERS.length);
     if (view === 'home') {
-      menuTitle.textContent = 'Little Play English';
+      menuScene('home');
       const L = BE.LEVELS[S.level - 1], t = M.totals();
-      const a = document.createElement('button'); a.className = 'hbtn start';
-      a.innerHTML = `<span class="ic">🌟</span><span class="tx"><span class="lb">Today's adventure</span><span class="sub">Level ${L.n} · ${L.name}</span></span>`;
-      onTap(a, () => { Snd.click(); startDaily(); });
-      const b = document.createElement('button'); b.className = 'hbtn play';
-      b.innerHTML = `<span class="ic">🎈</span><span class="tx"><span class="lb">Play</span><span class="sub">${BE.WORLDS.length} worlds</span></span>`;
-      onTap(b, () => { Snd.click(); Voice.say('Play!'); view = 'map'; mapLevel = S.level; renderMenu(); });
-      grid.appendChild(a); grid.appendChild(b);
-      const st = document.createElement('div'); st.className = 'hstat'; st.textContent = `⭐ ${S.stickers}   ·   ${t.known} words known`;
-      grid.appendChild(st);
+      grid.innerHTML = logoHtml() + `<div class="home-mid"><div class="hero">${ART.bubi('wave')}</div><div class="home-btns"></div></div><div class="hstat">${ART.star(true)}<span>${tr(`${t.known} words known`, `Bé đã biết ${t.known} từ`)}</span></div>`;
+      const btns = grid.querySelector('.home-btns');
+      btns.appendChild(bigButton('start', 'play', tr("Today's adventure", 'Cuộc phiêu lưu hôm nay'), tr(`Level ${L.n} · ${L.name}`, `Bậc ${L.n} · ${L.vi}`), startDaily));
+      btns.appendChild(bigButton('play', 'map', tr('Explore', 'Khám phá'), tr(`${BE.WORLDS.length} worlds`, `${BE.WORLDS.length} thế giới`), () => { Voice.say('Play!'); view = 'map'; mapLevel = S.level; renderMenu(); }));
+      btns.appendChild(bigButton('album', 'book', tr('Sticker book', 'Sổ sticker'), `${got} / ${ART.STICKERS.length}`, () => { view = 'album'; renderMenu(); }));
+      onTap(grid.querySelector('.hero'), () => { Snd.pop(2); Voice.say('Hello!'); });
+    } else if (view === 'album') {
+      menuScene('home');
+      menuTitle.textContent = tr('Sticker book', 'Sổ sticker');
+      ART.STICKERS.forEach((e, i) => {
+        const d = document.createElement('div'); const has = i < got;
+        d.className = 'stk' + (has ? '' : ' no'); d.innerHTML = `<span class="pic">${e}</span>`;
+        if (has) onTap(d, () => { Snd.pop(i); d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); Voice.say(NAMES[i]); });
+        grid.appendChild(d);
+      });
+      const n = document.createElement('div'); n.className = 'album-note';
+      n.textContent = tr('Finish an adventure to win a new sticker!', 'Hoàn thành một cuộc phiêu lưu để nhận sticker mới!');
+      grid.appendChild(n);
     } else {
-      menuTitle.textContent = 'Choose a world';
+      menuScene(mapLevel);
       levelbar.innerHTML = '';
       BE.LEVELS.forEach(L => {
         const b = document.createElement('button'); b.className = 'lvl' + (L.n === mapLevel ? ' on' : ''); b.style.setProperty('--c', L.color);
-        b.innerHTML = `<b>${L.n}</b><span>${L.age} yrs</span>`;
+        b.innerHTML = `<b>${L.n}</b><span>${L.age} ${tr('yrs', 'tuổi')}</span>`;
         onTap(b, () => { Snd.click(); mapLevel = L.n; renderMenu(); });
         levelbar.appendChild(b);
       });
       const L = BE.LEVELS[mapLevel - 1];
-      menuTitle.textContent = `Level ${L.n} · ${L.name}`;
+      menuTitle.textContent = tr(L.name, L.vi);
       BE.WORLDS.filter(w => w.level === mapLevel).forEach(w => {
-        const s = starsFor(w);
-        const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--c', w.color);
-        b.innerHTML = `<span class="ic">${w.icon}</span><span class="lb">${w.name}</span><span class="stars">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span>`;
+        const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--c', w.color); b.dataset.w = w.id;
+        b.innerHTML = `<span class="ic">${w.icon}</span><span class="lb">${tr(w.name, w.vi)}</span><span class="stars">${ART.stars(starsFor(w))}</span>`;
         onTap(b, () => startWorld(w));
         grid.appendChild(b);
       });
@@ -74,9 +99,9 @@
   }
   onTap(menuBack, () => { Snd.whoosh(); view = 'home'; renderMenu(); });
   function layoutMenu() {
-    if (view === 'home') return;
+    if (view !== 'map') return;
     const n = grid.children.length; if (!n) return;
-    const f = BE.fit(n, wrap.clientWidth, wrap.clientHeight, 0.12, 210);
+    const f = BE.fit(n, wrap.clientWidth - 6, wrap.clientHeight - 12, 0.12, 200);
     grid.style.setProperty('--s', f.s + 'px');
     grid.style.width = (f.cols * f.s + (f.cols - 1) * f.gap + 1) + 'px';
     grid.style.gap = f.gap + 'px';
@@ -84,10 +109,10 @@
   addEventListener('resize', layoutMenu);
 
   /* ---------- Stage ---------- */
-  function openStage(bg) {
+  function openStage(level) {
     exitGame(true);
     menu.classList.add('hidden'); stage.classList.remove('hidden');
-    gameEl.innerHTML = ''; gameEl.style.background = bg || 'linear-gradient(#fff3c4,#ffe0ef)';
+    gameEl.innerHTML = ''; gameEl.appendChild(ART.scene(level, true));
     const root = document.createElement('div'); root.className = 'run'; gameEl.appendChild(root);
     curApi = makeApi(root); runId++;
     $('#tipBtn').classList.add('hidden'); setSteps(0, 0);
@@ -102,7 +127,7 @@
   onTap($('#home'), () => { Snd.whoosh(); exitGame(false); });
   function setSteps(i, n) {
     const s = $('#steps'); s.innerHTML = '';
-    for (let k = 0; k < n; k++) { const d = document.createElement('i'); d.className = k < i ? 'done' : k === i ? 'now' : ''; s.appendChild(d); }
+    for (let k = 0; k < n; k++) { s.insertAdjacentHTML('beforeend', ART.star(k < i)); if (k === i) s.lastElementChild.classList.add('now'); }
   }
 
   /* ---------- "Play together" card ---------- */
@@ -128,7 +153,7 @@
   /* ---------- Free play in one world ---------- */
   async function startWorld(w) {
     Snd.unlock(); Snd.click();
-    const api = openStage(w.color);
+    const api = openStage(w.level);
     const my = runId;
     const need = w.items.slice().sort((a, b) => BE.need(b.id) - BE.need(a.id));
     const n = w.kind === 'story' ? 1 : w.kind === 'position' ? 3 : 3;
@@ -149,7 +174,7 @@
   async function startDaily() {
     Snd.unlock(); Snd.click();
     const p = BE.plan(), w = p.world;
-    const api = openStage(w.color); const my = runId;
+    const api = openStage(w.level); const my = runId;
     const fresh = p.fresh.length ? p.fresh : w.items.slice().sort((a, b) => BE.need(b.id) - BE.need(a.id)).slice(0, 3);
     const rev = p.review;
     const steps = ['Hello', 'Learn', 'Practice', 'Move', 'Bonus', 'Bye'];
@@ -174,21 +199,22 @@
   }
   async function goodbye(api, items, plan, my) {
     const root = api.root; root.innerHTML = '';
-    const mm = BE.addMission(items.filter(Boolean));
-    const lis = items.map(it => { const t = BE.missionText(it); return `<li><b>${t.en}</b><i>${t.vi}</i></li>`; }).join('');
-    const e = ['🏅', '🌟', '🎖️', '🏆', '🎈'][S.stickers % 5];
-    root.innerHTML = `<div class="bye-day"><div class="stk">${e}</div><div class="bw">${plan.up ? 'New level!' : 'Great job today!'}</div>
-      <div class="mission"><div class="mt">${tr("👪 Tonight's mission · 1 minute, no screen", '👪 Nhiệm vụ tối nay · 1 phút, không màn hình')}</div><ul>${lis}</ul></div></div>`;
+    BE.addMission(items.filter(Boolean));
+    const lis = items.map(it => { const t = BE.missionText(it); return `<li><b>${t.en}</b>${S.plang === 'vi' ? `<i>${t.vi}</i>` : ''}</li>`; }).join('');
+    const e = ART.STICKERS[Math.max(0, S.stickers - 1) % ART.STICKERS.length];
+    root.innerHTML = `<div class="bye-day"><div class="cheer">${ART.bubi('cheer')}</div><div class="bw">${plan.up ? tr('New level!', 'Lên bậc mới!') : tr('Great job today!', 'Hôm nay giỏi quá!')}</div>
+      <div class="newstk"><span class="pic">${e}</span><span>${tr('New sticker!', 'Sticker mới!')}</span></div>
+      <div class="mission"><div class="mt">${tr("Tonight's mission · 1 minute, no screen", 'Nhiệm vụ tối nay · 1 phút, không màn hình')}</div><ul>${lis}</ul></div></div>`;
     Snd.cheer(); FX_burst();
     Voice.seq(['Great job today!', 'Bye-bye! See you tomorrow.'], 300);
     await new Promise(done => api.timeout(() => {
-      const nb = document.createElement('div'); nb.className = 'next-btn'; nb.textContent = '🏠'; root.appendChild(nb);
+      const nb = document.createElement('div'); nb.className = 'next-btn'; nb.innerHTML = ART.icon('home'); root.appendChild(nb);
       nb.addEventListener('click', () => { Snd.whoosh(); done(); });
     }, 1800));
     if (my !== runId) return;
     exitGame(false);
   }
-  function FX_burst() { for (let i = 0; i < 3; i++) setTimeout(() => BE.FX.burst(innerWidth * (0.25 + 0.25 * i), innerHeight * 0.35, { n: 22 }), i * 250); }
+  function FX_burst() { for (let i = 0; i < 3; i++) setTimeout(() => BE.FX.burst(innerWidth * (0.25 + 0.25 * i), innerHeight * 0.3, { n: 22 }), i * 250); }
 
   /* ---------- Hold to open the parent area ---------- */
   function gate(btn, ms, cb) {
@@ -228,13 +254,13 @@
     const miss = BE.openMissions().slice(-2).reverse();
     const missHtml = miss.length ? miss.map(m => `<div class="mis"><div class="mdate">${new Date(m.t).toLocaleDateString()}</div>` + m.items.map(id => {
       const it = BE.ITEMS[id]; if (!it) return ''; const x = BE.missionText(it), done = m.done[id];
-      return `<div class="mrow ${done ? 'ok' : ''}"><div><b>${x.en}</b><br><i>${x.vi}</i></div>${done ? '<span class="chk">✓</span>' : `<button class="btn sm" data-m="${m.id}" data-i="${id}">${tr('✓ My child did it', '✓ Bé làm được')}</button>`}</div>`;
+      return `<div class="mrow ${done ? 'ok' : ''}"><div><b>${x.en}</b>${S.plang === 'vi' ? `<br><i>${x.vi}</i>` : ''}</div>${done ? '<span class="chk">✓</span>' : `<button class="btn sm" data-m="${m.id}" data-i="${id}">${tr('✓ My child did it', '✓ Bé làm được')}</button>`}</div>`;
     }).join('') + '</div>').join('') : `<p class="note">${tr('No mission waiting. After each daily adventure, a short real-life mission appears here.', 'Chưa có nhiệm vụ nào. Sau mỗi cuộc phiêu lưu hằng ngày, một nhiệm vụ ngắn ngoài đời sẽ hiện ở đây.')}</p>`;
     const lv = BE.LEVELS.map(L => { const p = Math.round(M.levelProgress(L.n) * 100); return `<div class="lvrow ${L.n === S.level ? 'cur' : ''}"><span class="ln">${L.n}</span><span class="lt"><b>${S.plang === 'vi' ? L.vi : L.name}</b> <small>${L.age} ${tr('yrs', 'tuổi')}</small><br><small>${S.plang === 'vi' ? L.goalVi : L.goal}</small></span><span class="bar"><i style="width:${p}%"></i></span><span class="pc">${p}%</span></div>`; }).join('');
     sheet.innerHTML = `
       <header><h2>${tr('For parents', 'Dành cho phụ huynh')}</h2>
         <div class="seg lang" data-key="plang"><button data-v="vi" class="${S.plang === 'vi' ? 'on' : ''}">VI</button><button data-v="en" class="${S.plang === 'en' ? 'on' : ''}">EN</button></div>
-        <button id="panelClose" aria-label="Close">✕</button></header>
+        <button id="panelClose" aria-label="Close">${ART.icon('close')}</button></header>
       <h3>${tr('Real-life missions', 'Nhiệm vụ ngoài đời')}</h3>${missHtml}
       <h3>${tr('Progress', 'Tiến bộ')}</h3>
       <p class="note">${tr(`${t.heard} things heard · ${t.known} recognised · ${t.solid} remembered over time (of ${t.all}) · ${S.stickers} adventures`, `Đã nghe ${t.heard} · nhận ra ${t.known} · nhớ lâu ${t.solid} (trên tổng ${t.all}) · ${S.stickers} cuộc phiêu lưu`)}</p>${lv}
@@ -254,7 +280,7 @@
         <li><b>${tr('Short sessions.', 'Phiên ngắn.')}</b> ${tr('The WHO advises no more than 1 hour of screen time a day at ages 2 to 4. The play timer defaults to 10 minutes.', 'WHO khuyên không quá 1 giờ màn hình mỗi ngày với bé 2–4 tuổi. Hẹn giờ mặc định là 10 phút.')}</li>
       </ul></details>
       <details><summary>${tr('Credits and honest limits', 'Ghi công và giới hạn')}</summary>
-        <p class="note">${tr('Pictures: Fluent Emoji (3D) by Microsoft, MIT License (github.com/microsoft/fluentui-emoji). Voice: computer-generated with Kokoro-82M (Apache-2.0), voice "af_heart"; letter sounds are approximate. This is a trial version and has not been tested with children yet. Progress is saved only in this browser and is never sent anywhere.', 'Hình: Fluent Emoji (3D) của Microsoft, giấy phép MIT (github.com/microsoft/fluentui-emoji). Giọng đọc: do máy tạo bằng Kokoro-82M (Apache-2.0), giọng "af_heart"; âm của chữ cái chỉ gần đúng. Đây là bản thử, chưa thử với bé thật. Tiến bộ chỉ lưu trong trình duyệt này, không gửi đi đâu.')}</p></details>
+        <p class="note">${tr('Pictures: Fluent Emoji (3D) by Microsoft, MIT License (github.com/microsoft/fluentui-emoji). Voice: computer-generated with Kokoro-82M (Apache-2.0), voice "af_heart"; letter sounds are approximate. This is a trial version and has not been tested with children yet. Progress is saved only in this browser and is never sent anywhere. Drawings and mascot © 2026 Oriziro.', 'Hình: Fluent Emoji (3D) của Microsoft, giấy phép MIT (github.com/microsoft/fluentui-emoji). Giọng đọc: do máy tạo bằng Kokoro-82M (Apache-2.0), giọng "af_heart"; âm của chữ cái chỉ gần đúng. Đây là bản thử, chưa thử với bé thật. Tiến bộ chỉ lưu trong trình duyệt này, không gửi đi đâu. Hình vẽ và nhân vật © 2026 Oriziro.')}</p></details>
       <div class="row"><span>${tr('Progress', 'Tiến bộ')}</span><button id="resetProg" class="btn">↺ ${tr('Start over', 'Làm lại từ đầu')}</button></div>`;
   }
   panel.addEventListener('click', e => {
@@ -290,6 +316,17 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) Voice.stop(); });
 
   function boot() {
+    ART.dressButtons();
+    $('#tipTitle').innerHTML = ART.bubi('', 'mini') + '<span>Play together · Chơi cùng bé</span>';
+    // time-is-up screen: a night sky and Bubi asleep
+    bye.querySelector('.moon').outerHTML = `<div class="sleeper">${ART.bubi('sleep')}</div>`;
+    bye.insertBefore(ART.scene(4), bye.firstChild);
+    if (S.plang === 'vi') { bye.querySelector('.bye-text').innerHTML = 'Chơi vậy là đủ rồi!<br>Hẹn gặp lại bé nhé.'; $('#byeResume').firstChild.textContent = 'Phụ huynh: chơi tiếp (giữ 2 giây)'; }
+    // loading screen until the 3D pictures are in (never longer than 3.5 s)
+    const splash = $('#splash'), born = performance.now();
+    splash.innerHTML = ART.bubi('wave') + logoHtml();
+    const gone = () => { setTimeout(() => { splash.classList.add('gone'); setTimeout(() => splash.remove(), 400); }, Math.max(0, 700 - (performance.now() - born))); };
+    document.addEventListener('pics-ready', gone, { once: true }); setTimeout(gone, 3500);
     renderMenu();
     if (isNative()) { document.documentElement.classList.add('native'); try { window.Capacitor.Plugins.StatusBar.hide(); } catch (e) { } }
     else if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });

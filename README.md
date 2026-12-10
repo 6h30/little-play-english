@@ -16,5 +16,6 @@ This is an early trial version. It has not been tested with children yet. No ads
 
 ## Credits
 
+- Mascot Bubi, scenery, buttons and icon: drawn in code for this app, © 2026 Oriziro.
 - Pictures: [Fluent Emoji (3D)](https://github.com/microsoft/fluentui-emoji) by Microsoft, MIT License.
 - Voice: computer-generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), voice `af_heart`.

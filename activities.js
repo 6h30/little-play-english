@@ -74,7 +74,7 @@
   // Size the option buttons so they fill the space left under the scene
   function sizeOpts(root, box, n, o) {
     o = o || {};
-    const W = root.clientWidth - 16, Hq = root.clientHeight - 84 - 12;
+    const W = box.parentNode.clientWidth, Hq = box.parentNode.clientHeight;
     const sceneShare = o.scene ? (o.sceneShare || 0.42) : 0;
     const H = Math.max(80, Hq * (1 - sceneShare) - 8);
     if (o.wide) { box.style.setProperty('--oh', Math.max(52, Math.min(86, (H - 10 * (n - 1)) / n)) + 'px'); box.style.setProperty('--og', '10px'); box.style.setProperty('--os', '80px'); return; }
@@ -130,7 +130,7 @@
       case 'talk': {
         const ans = shuffle([it.a].concat(it.d.slice(0, 2)));
         return { prompt: it.q, say: it.q, scene: `<span class="big-pic">${it.e}</span><span class="sentence">${it.q}</span>`, wide: true,
-          opts: ans.map((t, i) => ({ k: 't' + i, html: `<span>🔊</span><span>${t}</span>`, say: t, ok: t === it.a })), after: it.a };
+          opts: ans.map((t, i) => ({ k: 't' + i, html: `${BE.ART ? BE.ART.icon('speaker') : ''}<span>${t}</span>`, say: t, ok: t === it.a })), after: it.a };
       }
     }
     return null;
@@ -154,7 +154,7 @@
       sizeOpts(root, opts, q.opts.length, { scene: !!scene, wide: q.wide, max: q.max });
       if (scene) {
         // the scene gets exactly the height the options leave free
-        const avail = Math.max(60, root.clientHeight - 84 - 12 - opts.offsetHeight - Math.max(8, innerHeight * 0.02) - 4);
+        const avail = Math.max(60, box.clientHeight - opts.offsetHeight - Math.max(8, innerHeight * 0.02) - 4);
         scene.style.flex = 'none'; scene.style.height = avail + 'px'; scene.style.setProperty('--sh', avail + 'px');
         const ci = scene.querySelectorAll('.ci');
         if (ci.length) { const f = BE.fit(ci.length, scene.clientWidth * 0.94, avail, 0.04, 96); scene.style.setProperty('--cf', Math.floor(f.s * 0.9) + 'px'); scene.querySelector('.cnt').style.maxWidth = Math.ceil(f.cols * f.s * 1.08) + 'px'; }
@@ -252,7 +252,7 @@
           doneShown = true;
           api.timeout(() => {
             if (kind === 'rhymes') { const fams = []; items.forEach(x => { if (!fams.includes(x.group)) fams.push(x.group); }); Voice.seq(fams.map(g => BE.joinWords(g) + '. They rhyme!'), 200); }
-            const nb = el('➡️', 'next-btn'); nb.setAttribute('role', 'button'); root.appendChild(nb);
+            const nb = el(BE.ART.icon('next'), 'next-btn'); nb.setAttribute('role', 'button'); root.appendChild(nb);
             nb.addEventListener('click', () => { Snd.whoosh(); done(); });
           }, 1300);
         }
@@ -272,7 +272,7 @@
         Voice.say(it.cmd); Snd.boing();
         api.timeout(() => { actor.classList.add('go'); }, 600);
         api.timeout(() => {
-          const b = el('✔ I did it!', 'done-btn'); m.appendChild(b); b.setAttribute('role', 'button');
+          const b = el(BE.ART.icon('check') + '<span>I did it!</span>', 'done-btn'); m.appendChild(b); b.setAttribute('role', 'button');
           b.addEventListener('click', () => { Snd.ding(880); FX.burst(innerWidth / 2, innerHeight / 2, { n: 18 }); if (o.grade !== false && it.id) { M.heard(it.id); M.right(it.id, true); } api.timeout(done, 600); });
         }, 2800);
       });
@@ -329,7 +329,7 @@
         BE.prompt(root, st.w + ' (' + (i + 1) + '/' + st.pages.length + ')', { silent: true, say: st.w });
         Voice.say(text);
         m.querySelector('.st-page').addEventListener('click', () => Voice.say(text));
-        await new Promise(done => api.timeout(() => { const nb = el('➡️', 'next-btn'); root.appendChild(nb); nb.addEventListener('click', () => { Snd.whoosh(); done(); }); }, 1500));
+        await new Promise(done => api.timeout(() => { const nb = el(BE.ART.icon('next'), 'next-btn'); root.appendChild(nb); nb.addEventListener('click', () => { Snd.whoosh(); done(); }); }, 1500));
       }
       root.innerHTML = '';
       const q = { prompt: st.qq.q, say: st.qq.q, opts: shuffle([[st.qq.a, st.qq.ae, true]].concat(st.qq.d.map(d => [d[0], d[1], false]))).map((x, i) => ({ k: 's' + i, html: `<span class="pic">${x[1]}</span><span class="lb">${x[0]}</span>`, say: x[0], ok: x[2], cls: 'has-lb' })), after: 'Yes! ' + st.qq.a + '!' };
@@ -343,14 +343,14 @@
     BE.setTip && BE.setTip('hello');
     return new Promise(done => {
       const root = api.root; root.innerHTML = '';
-      const m = el('<div class="hand">👋</div><div class="hw">Hello!</div>', 'hello-wrap'); root.appendChild(m);
+      const m = el(BE.ART.bubi('wave') + '<div class="hw">Hello!</div>', 'hello-wrap'); root.appendChild(m);
       BE.prompt(root, 'Wave back and say hello!', { silent: true });
       Voice.seq(['Hello!', "Let's play and learn English."], 300);
       api.timeout(() => {
-        const nb = el('➡️', 'next-btn'); root.appendChild(nb);
+        const nb = el(BE.ART.icon('next'), 'next-btn'); root.appendChild(nb);
         nb.addEventListener('click', () => { Snd.whoosh(); done(); });
       }, 2600);
-      m.querySelector('.hand').addEventListener('click', () => { Snd.pop(2); Voice.say('Hello!'); });
+      m.querySelector('.bubi').addEventListener('click', () => { Snd.pop(2); Voice.say('Hello!'); });
     });
   };
 

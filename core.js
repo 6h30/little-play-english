@@ -155,7 +155,8 @@
       return new Promise(res => {
         const est = Math.max(600, text.length * 85 + 350) / (o.rate || 0.8);
         let done = false;
-        const fin = () => { if (!done) { done = true; res(); } };
+        const fin = () => { if (!done) { done = true; if (my === token) document.body.classList.remove('speaking'); res(); } };
+        if (S.voice && text) document.body.classList.add('speaking');
         try { au.pause(); } catch (e) { }
         if (S.voice && text && files[keyOf(text, o)]) {
           let failed = false;
@@ -185,7 +186,7 @@
       }
       return true;
     }
-    function stop() { token++; try { au.pause(); } catch (e) { } if (ok) try { speechSynthesis.cancel(); } catch (e) { } }
+    function stop() { token++; document.body.classList.remove('speaking'); try { au.pause(); } catch (e) { } if (ok) try { speechSynthesis.cancel(); } catch (e) { } }
     return { say, seq, stop, unlock, has: l => !!find(l), supported: ok, count: () => voices.length, recorded: () => Object.keys(files).length };
   })();
 
@@ -308,7 +309,7 @@
     let el = root.querySelector('.prompt');
     if (!el) {
       el = document.createElement('div'); el.className = 'prompt';
-      el.innerHTML = '<span class="pt"></span><button class="say" aria-label="Hear it again">🔊</button>';
+      el.innerHTML = (BE.ART ? BE.ART.bubi('', 'mini') : '') + '<span class="pt"></span><button class="say" aria-label="Hear it again">' + (BE.ART ? BE.ART.icon('speaker') : '🔊') + '</button>';
       root.appendChild(el);
       el.querySelector('.say').addEventListener('pointerup', () => Voice.say(el.dataset.t));
     }
@@ -351,6 +352,7 @@
           const ks = Object.keys(ok).sort((a, b) => b.length - a.length);   // emoji contain no regex special characters
           if (!ks.length) return; re = new RegExp('(' + ks.join('|') + ')\uFE0F?', 'g');
           wrapAll(document.body);
+          document.dispatchEvent(new Event('pics-ready'));
           new MutationObserver(recs => recs.forEach(r => { if (r.type === 'characterData') wrapText(r.target); else r.addedNodes.forEach(wrapAll); }))
             .observe(document.getElementById('app'), { childList: true, subtree: true, characterData: true });
         };
