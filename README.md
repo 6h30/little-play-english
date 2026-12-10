@@ -13,7 +13,7 @@ This is an early trial version. It has not been tested with children yet. No ads
 - "My day": verbs and daily routines at every level, each drawn with the mascot doing it, plus a put-the-morning-in-order game.
 - Each word is tracked in 5 steps; words you have met come back after a while.
 - A parent area (hold the gear button for 2 seconds, then type a number written in words) with progress and real-life missions, in English and Vietnamese.
-- Works offline after the first visit. Add it to the home screen to use it like an app.
+- Light first visit: sounds and pictures are saved as they are first used. To play with no internet at all, use "Download everything" in the parent area. Add it to the home screen to use it like an app.
 
 ## Credits
 

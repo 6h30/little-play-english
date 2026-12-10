@@ -26,13 +26,7 @@
       cleanup() { cl.forEach(f => f()); cl.length = 0; }
     };
   }
-  function onTap(el, fn) {
-    let down = false;
-    el.addEventListener('pointerdown', () => { down = true; });
-    el.addEventListener('pointerup', e => { if (down) { down = false; fn(e); } });
-    ['pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, () => { down = false; }));
-    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } });
-  }
+  const onTap = BE.tap;
   const starsFor = w => { const p = M.progress(w); return p >= 0.9 ? 3 : p >= 0.6 ? 2 : p > 0 ? 1 : 0; };
 
   /* ---------- Home, map of worlds and the sticker book ---------- */
@@ -53,7 +47,7 @@
   function renderMenu() {
     grid.innerHTML = ''; grid.removeAttribute('style'); grid.className = view;
     levelbar.classList.toggle('hidden', view !== 'map'); menuBack.classList.toggle('hidden', view === 'home');
-    menu.classList.toggle('at-home', view === 'home');
+    menu.classList.toggle('at-home', view === 'home'); menu.classList.toggle('at-map', view === 'map');
     const open = BE.openMissions().length > 0;
     $('#mbadge').classList.toggle('hidden', !(open && view === 'home'));
     const got = Math.min(S.stickers, ART.STICKERS.length);
@@ -212,7 +206,7 @@
     Voice.seq(['Great job today!', 'Bye-bye! See you tomorrow.'], 300);
     await new Promise(done => api.timeout(() => {
       const nb = document.createElement('div'); nb.className = 'next-btn'; nb.innerHTML = ART.icon('home'); root.appendChild(nb);
-      nb.addEventListener('click', () => { Snd.whoosh(); done(); });
+      onTap(nb, () => { Snd.whoosh(); done(); });
     }, 1800));
     if (my !== runId) return;
     exitGame(false);
@@ -270,6 +264,7 @@
       <div class="row"><span>${tr('Level for today\'s adventure', 'Bậc cho cuộc phiêu lưu hôm nay')}</span>${seg('level', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']])}</div>
       <p class="note">${tr('The level moves up by itself when 80% of its things are recognised. You can also set it by hand.', 'Bậc tự tăng khi bé nhận ra 80% nội dung của bậc đó. Bạn cũng có thể chỉnh tay.')}</p>
       <h3>${tr('Settings', 'Cài đặt')}</h3>
+      ${'caches' in window ? `<div class="row"><button id="offlineBtn" class="btn">⬇ ${tr('Download everything to play without internet (14 MB)', 'Tải sẵn để chơi không cần mạng (14 MB)')}</button></div>` : ''}
       <div class="row"><span>${tr('Colours', 'Bộ màu')}</span>${seg('pal', Object.keys(ART.PALETTES).map(k => [k, tr(ART.PALETTES[k].name, ART.PALETTES[k].vi)]))}</div>
       <div class="row"><span>${tr('Volume', 'Âm lượng')}</span><input id="vol" type="range" min="0" max="100" value="${Math.round(S.volume * 100)}"></div>
       <div class="row"><span>${tr('Voice', 'Giọng đọc')}</span>${seg('voice', [[true, tr('On', 'Bật')], [false, tr('Off', 'Tắt')]])}</div>
@@ -290,6 +285,7 @@
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'panelClose') { panel.classList.add('hidden'); if (stage.classList.contains('hidden')) renderMenu(); return; }
+    if (b.id === 'offlineBtn') { downloadAll(b); return; }
     if (b.id === 'testVoice') { Snd.unlock(); Voice.say('Hello! Let us learn English together!'); return; }
     if (b.id === 'resetTimer') { playSec = 0; return; }
     if (b.id === 'fsBtn') { const d = document.documentElement; try { if (document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen || d.webkitRequestFullscreen || function () { }).call(d); } catch (_) { } return; }
@@ -310,6 +306,26 @@
   /* ---------- Native app bits (Capacitor), same as Little Play ---------- */
   const nativePlugin = name => (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins[name]) || null;
   const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+
+  // fetch every voice clip and picture, a few at a time, so the app stays responsive
+  async function downloadAll(btn) {
+    btn.disabled = true;
+    try {
+      const [v, p] = await Promise.all(['voice/index.json', 'img/index.json'].map(u => fetch(u).then(r => r.json())));
+      const list = [...new Set(Object.values(v))].map(f => 'voice/' + f + '.mp3').concat([...new Set(Object.values(p))].map(f => 'img/' + f));
+      let done = 0, failed = 0;
+      const worker = async () => {
+        while (list.length) {
+          const u = list.pop();
+          try { const r = await fetch(u); if (!r.ok) failed++; else await r.arrayBuffer(); } catch (e) { failed++; }
+          if (++done % 25 === 0) btn.textContent = tr('Downloading… ', 'Đang tải… ') + Math.round(done / (done + list.length) * 100) + '%';
+        }
+      };
+      await Promise.all([worker(), worker(), worker(), worker()]);
+      btn.textContent = failed ? tr(`Done, ${failed} files missed. Tap to retry.`, `Xong, còn thiếu ${failed} tệp. Chạm để thử lại.`) : tr('✓ Ready to play without internet', '✓ Đã sẵn sàng chơi không cần mạng');
+      btn.disabled = !failed;
+    } catch (e) { btn.disabled = false; btn.textContent = tr('No internet. Tap to retry.', 'Không có mạng. Chạm để thử lại.'); }
+  }
 
   /* ---------- Play timer ---------- */
   setInterval(() => {

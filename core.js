@@ -249,6 +249,16 @@
     setTimeout(() => s.remove(), 1400);
   };
 
+  // A tap counts when the finger is lifted on what it pressed, even if it wiggled (small children's fingers do).
+  // A click made by the keyboard or by code (detail 0) counts too.
+  BE.tap = function (el, fn) {
+    let down = null;
+    el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+    el.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 70) { down = null; fn(e); } down = null; });
+    el.addEventListener('pointercancel', () => { down = null; });
+    el.addEventListener('click', e => { if (e.detail === 0) fn(e); });
+  };
+
   // Kéo thả: chạm nhẹ (không di chuyển) được coi là "chạm", để vật tự bay tới đích
   BE.draggable = function (el, h) {
     let id = null, sx = 0, sy = 0, moved = false;
@@ -346,17 +356,16 @@
     }
     function start() {
       fetch('img/index.json').then(r => r.json()).then(m => {
-        map = m; const keys = Object.keys(m); let left = keys.length;
-        const done = () => {
-          if (--left > 0) return;
-          const ks = Object.keys(ok).sort((a, b) => b.length - a.length);   // emoji contain no regex special characters
-          if (!ks.length) return; re = new RegExp('(' + ks.join('|') + ')\uFE0F?', 'g');
+        map = m; Object.assign(ok, m);
+        // each picture is fetched by the browser only when it is first shown
+        const ks = Object.keys(ok).sort((a, b) => b.length - a.length);   // emoji contain no regex special characters
+        if (ks.length) {
+          re = new RegExp('(' + ks.join('|') + ')\uFE0F?', 'g');
           wrapAll(document.body);
-          document.dispatchEvent(new Event('pics-ready'));
           new MutationObserver(recs => recs.forEach(r => { if (r.type === 'characterData') wrapText(r.target); else r.addedNodes.forEach(wrapAll); }))
             .observe(document.getElementById('app'), { childList: true, subtree: true, characterData: true });
-        };
-        keys.forEach(k => { const im = new Image(); im.onload = () => { ok[k] = m[k]; done(); }; im.onerror = done; im.src = 'img/' + m[k]; });
+        }
+        document.dispatchEvent(new Event('pics-ready'));
       }).catch(() => { });
     }
     return { start };

@@ -1,25 +1,50 @@
-// Cache everything up front so the site also works without internet
-const CACHE = 'little-talk-v8';
-const FILES = ['./', 'index.html', 'style.css', 'core.js', 'data.js', 'engine.js', 'activities.js', 'art.js', 'acts.js', 'skin.css', 'shell.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+// Little Play English offline support.
+// Only the small app files are fetched up front. Voice clips and pictures (about 14 MB in all) are saved
+// one by one as the child meets them, so the first visit stays light. A parent can download them all from the parent area.
+const CACHE = 'little-talk-v9';          // app files: bump on every release
+const MEDIA = 'little-talk-media-1';     // voice and pictures: kept across releases; bump only if clips are re-made
+const FILES = ['./', 'index.html', 'style.css', 'core.js', 'data.js', 'engine.js', 'activities.js', 'art.js', 'acts.js', 'skin.css', 'shell.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'img/index.json', 'voice/index.json'];
+
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     await c.addAll(FILES);
-    try { // the pictures listed in img/index.json (skipped quietly if absent)
-      const r = await fetch('img/index.json'), m = await r.clone().json();
-      await c.put('img/index.json', r);
-      await Promise.all([...new Set(Object.values(m))].map(f => c.add('img/' + f).catch(() => { })));
-    } catch (_) { }
-    try { // the recorded voice lines listed in voice/index.json (skipped quietly if absent)
-      const r = await fetch('voice/index.json'), m = await r.clone().json();
-      await c.put('voice/index.json', r);
-      await Promise.all([...new Set(Object.values(m))].map(f => c.add('voice/' + f + '.mp3').catch(() => { })));
-    } catch (_) { }
     await self.skipWaiting();
   })());
 });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== MEDIA && k.startsWith('little-talk')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+// iPhone asks for sound in pieces ("Range"), so a saved file has to be cut the same way
+async function partOf(res, range) {
+  const buf = await res.arrayBuffer(), m = /bytes=(\d+)-(\d*)/.exec(range);
+  if (!m) return new Response(buf, { headers: res.headers });
+  const from = +m[1], to = m[2] ? Math.min(+m[2], buf.byteLength - 1) : buf.byteLength - 1;
+  return new Response(buf.slice(from, to + 1), { status: 206, headers: { 'Content-Type': res.headers.get('Content-Type') || 'audio/mpeg', 'Content-Range': `bytes ${from}-${to}/${buf.byteLength}`, 'Content-Length': String(to - from + 1), 'Accept-Ranges': 'bytes' } });
+}
+async function media(req) {
+  const c = await caches.open(MEDIA), url = req.url.split('#')[0];
+  let res = await c.match(url);
+  if (!res) {
+    const net = await fetch(url);                 // the whole file, never a piece
+    if (net.status !== 200) return net;
+    await c.put(url, net.clone()).catch(() => { });
+    res = net;
+  }
+  const range = req.headers.get('range');
+  return range ? partOf(res, range) : res;
+}
+// app files: newest from the network, but never wait more than 2.5 s for it
+async function app(req) {
+  const c = await caches.open(CACHE);
+  const net = fetch(req).then(r => { if (r.status === 200) c.put(req, r.clone()); return r; });
+  const saved = await c.match(req, { ignoreSearch: true });
+  if (!saved) return net;
+  return Promise.race([net.catch(() => saved), new Promise(ok => setTimeout(() => ok(saved), 2500))]);
+}
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return;
+  const path = new URL(e.request.url).pathname;
+  e.respondWith(/\/(voice|img)\/[^/]+\.(mp3|webp)$/.test(path) ? media(e.request) : app(e.request));
 });

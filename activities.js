@@ -170,7 +170,7 @@
         const s2 = scene.querySelector('.sentence'); if (s2) s2.addEventListener('click', () => Voice.say(q.say));
       }
       let wrong = 0, hint = false, locked = false;
-      q.opts.forEach((o, i) => btns[i].addEventListener('click', () => {
+      q.opts.forEach((o, i) => BE.tap(btns[i], () => {
         if (locked) return; Snd.unlock();
         if (o.ok) {
           locked = true; btns[i].classList.add('right'); Snd.ding(784);
@@ -251,19 +251,22 @@
       const cards = items.map(it => { const b = document.createElement('button'); b.className = 'opt card-m'; b.innerHTML = cardInner(it, kind); opts.appendChild(b); return b; });
       sizeOpts(root, opts, items.length, { max: 250 });
       const seen = new Set(), taps = {};
-      let doneShown = false;
-      items.forEach((it, i) => cards[i].addEventListener('click', () => {
+      let nb = null, rhymed = false;
+      const showNext = () => {
+        if (nb) return;
+        nb = el(BE.ART.icon('next'), 'next-btn calm-btn'); nb.setAttribute('role', 'button'); root.appendChild(nb);
+        BE.tap(nb, () => { Snd.whoosh(); done(); });
+      };
+      api.timeout(showNext, 4000);
+      items.forEach((it, i) => BE.tap(cards[i], () => {
         Snd.unlock(); Snd.pop(i);
         cards[i].classList.add('seen'); cards[i].style.animation = 'bounce .5s var(--pop)'; setTimeout(() => { cards[i].style.animation = ''; }, 520);
         taps[it.id] = (taps[it.id] || 0) + 1; seen.add(it.id); M.heard(it.id);
         Voice.seq(lines(it, kind, taps[it.id] - 1));
-        if (seen.size === items.length && !doneShown) {
-          doneShown = true;
-          api.timeout(() => {
-            if (kind === 'rhymes') { const fams = []; items.forEach(x => { if (!fams.includes(x.group)) fams.push(x.group); }); Voice.seq(fams.map(g => BE.joinWords(g) + '. They rhyme!'), 200); }
-            const nb = el(BE.ART.icon('next'), 'next-btn'); nb.setAttribute('role', 'button'); root.appendChild(nb);
-            nb.addEventListener('click', () => { Snd.whoosh(); done(); });
-          }, 1300);
+        showNext();
+        if (seen.size === items.length) {
+          nb.classList.remove('calm-btn');
+          if (kind === 'rhymes' && !rhymed) { rhymed = true; api.timeout(() => { const fams = []; items.forEach(x => { if (!fams.includes(x.group)) fams.push(x.group); }); Voice.seq(fams.map(g => BE.joinWords(g) + '. They rhyme!'), 200); }, 1500); }
         }
       }));
     });
@@ -284,8 +287,9 @@
         api.timeout(() => { actor.classList.add('go'); }, 600);
         api.timeout(() => {
           const b = el(BE.ART.icon('check') + '<span>I did it!</span>', 'done-btn'); m.appendChild(b); b.setAttribute('role', 'button');
-          b.addEventListener('click', () => { Snd.ding(880); FX.burst(innerWidth / 2, innerHeight / 2, { n: 18 }); if (o.grade !== false && it.id) { M.heard(it.id); M.right(it.id, true); } api.timeout(done, 600); });
-        }, 2800);
+          let pressed = false;
+          BE.tap(b, () => { if (pressed) return; pressed = true; Snd.ding(880); FX.burst(innerWidth / 2, innerHeight / 2, { n: 18 }); if (o.grade !== false && it.id) { M.heard(it.id); M.right(it.id, true); } api.timeout(done, 600); });
+        }, 1200);
       });
     }
   };
@@ -316,7 +320,7 @@
           if (wrong >= 2) { await demo(); done({ ok: false }); return; }
           await Voice.say("Let's try again."); await demo(); count = 0; dots.innerHTML = ''; busy = false;
         };
-        btn.addEventListener('click', () => {
+        BE.tap(btn, () => {
           if (busy) return; Snd.unlock(); Snd.drum(); count++;
           const d = document.createElement('i'); dots.appendChild(d); clearTimeout(timer); timer = setTimeout(judge, 1500);
         });
@@ -344,7 +348,7 @@
         order.forEach(i => {
           const st = it.steps[i], b = document.createElement('button');
           b.className = 'od-card'; b.dataset.i = i; b.innerHTML = BE.ART.act(st.art); cards.appendChild(b);
-          b.addEventListener('click', () => {
+          BE.tap(b, () => {
             if (busy || b.classList.contains('used')) return; Snd.unlock();
             if (i !== at) {
               wrong++; misses++; Snd.oops(); b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
@@ -368,7 +372,7 @@
       BE.win(root, innerWidth / 2, innerHeight / 2, { text: false });
       for (let i = 0; i < it.steps.length; i++) { slots[i].classList.add('now'); await Voice.say(it.steps[i].s); await sleep(api, 250); slots[i].classList.remove('now'); }
       M.heard(it.id); if (wrong) M.wrong(it.id); else M.right(it.id, true);
-      await new Promise(done => { const nb = el(BE.ART.icon('next'), 'next-btn'); root.appendChild(nb); nb.addEventListener('click', () => { Snd.whoosh(); done(); }); });
+      await new Promise(done => { const nb = el(BE.ART.icon('next'), 'next-btn'); root.appendChild(nb); BE.tap(nb, () => { Snd.whoosh(); done(); }); });
     }
   };
 
@@ -384,7 +388,7 @@
         BE.prompt(root, st.w + ' (' + (i + 1) + '/' + st.pages.length + ')', { silent: true, say: st.w });
         Voice.say(text);
         m.querySelector('.st-page').addEventListener('click', () => Voice.say(text));
-        await new Promise(done => api.timeout(() => { const nb = el(BE.ART.icon('next'), 'next-btn'); root.appendChild(nb); nb.addEventListener('click', () => { Snd.whoosh(); done(); }); }, 1500));
+        await new Promise(done => api.timeout(() => { const nb = el(BE.ART.icon('next'), 'next-btn'); root.appendChild(nb); BE.tap(nb, () => { Snd.whoosh(); done(); }); }, 600));
       }
       root.innerHTML = '';
       const q = { prompt: st.qq.q, say: st.qq.q, opts: shuffle([[st.qq.a, st.qq.ae, true]].concat(st.qq.d.map(d => [d[0], d[1], false]))).map((x, i) => ({ k: 's' + i, html: `<span class="pic">${x[1]}</span><span class="lb">${x[0]}</span>`, say: x[0], ok: x[2], cls: 'has-lb' })), after: 'Yes! ' + st.qq.a + '!' };
@@ -403,8 +407,8 @@
       Voice.seq(['Hello!', "Let's play and learn English."], 300);
       api.timeout(() => {
         const nb = el(BE.ART.icon('next'), 'next-btn'); root.appendChild(nb);
-        nb.addEventListener('click', () => { Snd.whoosh(); done(); });
-      }, 2600);
+        BE.tap(nb, () => { Snd.whoosh(); done(); });
+      }, 900);
       m.querySelector('.bubi').addEventListener('click', () => { Snd.pop(2); Voice.say('Hello!'); });
     });
   };
