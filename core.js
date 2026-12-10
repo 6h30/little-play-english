@@ -204,7 +204,7 @@
     addEventListener('resize', size); size();
     function star(x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.fill(); }
     function burst(x, y, o = {}) {
-      const n = o.n || 16, cols = o.colors || PAL, em = o.emoji;
+      const n = o.n || 16, cols = o.colors || BE.CONFETTI || PAL, em = o.emoji;
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2, sp = rand(2, 7) * (o.power || 1);
         ps.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: 1, decay: rand(0.012, 0.022), s: rand(8, 16) * (o.size || 1), col: pick(cols), em: em ? pick(em) : null, shape: pick(['c', 's']), rot: rand(0, 6), vr: rand(-0.2, 0.2) });

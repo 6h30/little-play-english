@@ -7,6 +7,7 @@
   let curApi = null, playSec = 0, view = 'home', mapLevel = S.level, runId = 0;
   S.plang = S.plang || ((navigator.language || '').toLowerCase().startsWith('vi') ? 'vi' : 'en');
   const ART = BE.ART;
+  S.pal = S.pal || 'lemon'; ART.setPalette(S.pal);
   const tr = (en, vi) => S.plang === 'vi' ? vi : en;
 
   let voiceUnlocked = false;
@@ -81,15 +82,15 @@
       menuScene(mapLevel);
       levelbar.innerHTML = '';
       BE.LEVELS.forEach(L => {
-        const b = document.createElement('button'); b.className = 'lvl' + (L.n === mapLevel ? ' on' : ''); b.style.setProperty('--c', L.color);
+        const b = document.createElement('button'); b.className = 'lvl' + (L.n === mapLevel ? ' on' : ''); b.style.setProperty('--c', ART.tint(L.n - 1));
         b.innerHTML = `<b>${L.n}</b><span>${L.age} ${tr('yrs', 'tuổi')}</span>`;
         onTap(b, () => { Snd.click(); mapLevel = L.n; renderMenu(); });
         levelbar.appendChild(b);
       });
       const L = BE.LEVELS[mapLevel - 1];
       menuTitle.textContent = tr(L.name, L.vi);
-      BE.WORLDS.filter(w => w.level === mapLevel).forEach(w => {
-        const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--c', w.color); b.dataset.w = w.id;
+      BE.WORLDS.filter(w => w.level === mapLevel).forEach((w, wi) => {
+        const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--c', ART.tint(wi)); b.dataset.w = w.id;
         b.innerHTML = `<span class="ic">${w.icon}</span><span class="lb">${tr(w.name, w.vi)}</span><span class="stars">${ART.stars(starsFor(w))}</span>`;
         onTap(b, () => startWorld(w));
         grid.appendChild(b);
@@ -267,6 +268,7 @@
       <div class="row"><span>${tr('Level for today\'s adventure', 'Bậc cho cuộc phiêu lưu hôm nay')}</span>${seg('level', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']])}</div>
       <p class="note">${tr('The level moves up by itself when 80% of its things are recognised. You can also set it by hand.', 'Bậc tự tăng khi bé nhận ra 80% nội dung của bậc đó. Bạn cũng có thể chỉnh tay.')}</p>
       <h3>${tr('Settings', 'Cài đặt')}</h3>
+      <div class="row"><span>${tr('Colours', 'Bộ màu')}</span>${seg('pal', Object.keys(ART.PALETTES).map(k => [k, tr(ART.PALETTES[k].name, ART.PALETTES[k].vi)]))}</div>
       <div class="row"><span>${tr('Volume', 'Âm lượng')}</span><input id="vol" type="range" min="0" max="100" value="${Math.round(S.volume * 100)}"></div>
       <div class="row"><span>${tr('Voice', 'Giọng đọc')}</span>${seg('voice', [[true, tr('On', 'Bật')], [false, tr('Off', 'Tắt')]])}</div>
       <div class="row"><span>${tr('Play timer', 'Hẹn giờ chơi')}</span>${seg('timer', [[0, tr('Off', 'Tắt')], [10, '10'], [15, '15'], [20, '20']])}</div>
@@ -296,6 +298,7 @@
       const key = sg.dataset.key, v = b.dataset.v;
       S[key] = v === 'true' ? true : v === 'false' ? false : (isNaN(+v) ? v : +v);
       if (key === 'level') { mapLevel = S.level; }
+      if (key === 'pal') repaint();
       BE.save(); renderPanel();
     }
   });
@@ -315,6 +318,13 @@
   function showBye() { exitGame(false); bye.classList.remove('hidden'); Snd.lullaby(); setTimeout(() => Voice.say('All done playing. See you next time!'), 400); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) Voice.stop(); });
 
+  // redraw everything that was drawn in the old colours
+  function repaint() {
+    ART.setPalette(S.pal); sceneKey = null; if (stage.classList.contains('hidden')) renderMenu();
+    bye.querySelector('.scene').replaceWith(ART.scene(4));
+    bye.querySelector('.sleeper').innerHTML = ART.bubi('sleep');
+    $('#tipTitle').innerHTML = ART.bubi('', 'mini') + '<span>Play together · Chơi cùng bé</span>';
+  }
   function boot() {
     ART.dressButtons();
     $('#tipTitle').innerHTML = ART.bubi('', 'mini') + '<span>Play together · Chơi cùng bé</span>';

@@ -3,7 +3,25 @@
 (function () {
   'use strict';
   const ART = BE.ART = {};
-  const INK = '#4a3f6b';
+  /* ---------- Two colour sets, taken from the reference palettes ----------
+     lemon  : teal pool and lemons  (#0E6973 #118C8C #BAD9CE #F2BB16 #BF820F)
+     sunset : surfboards on a beach (#BF0034 #E84E5E #F97958 #FB973B #68AF9B #199181) */
+  const PALETTES = ART.PALETTES = {
+    lemon: { name: 'Lemon pool', vi: 'Hồ chanh',
+      ink: '#0a4a52', line: '#8fc4b8', shade: '#e4f3ee', feet: '#f2bb16', cheek: '#f7a58f', dot: '#f2bb16', star: '#f2bb16', starLine: '#bf820f', starOff: '#dcebe6',
+      tints: ['#bad9ce', '#fbe08a', '#a3d3cf', '#f6d264', '#d3e9e2', '#ffeab5'], confetti: ['#0e6973', '#118c8c', '#bad9ce', '#f2bb16', '#bf820f', '#ffffff'] },
+    sunset: { name: 'Sunset surf', vi: 'Hoàng hôn biển',
+      ink: '#14524a', line: '#f6ab93', shade: '#fff0e8', feet: '#fb973b', cheek: '#f97958', dot: '#199181', star: '#fb973b', starLine: '#bf5a10', starOff: '#f6ded2',
+      tints: ['#ffc4b2', '#ffd29b', '#bfe0d6', '#ffb6bf', '#ffe2c0', '#a7d4c9'], confetti: ['#bf0034', '#e84e5e', '#f97958', '#fb973b', '#68af9b', '#199181'] }
+  };
+  let pal = PALETTES.lemon;
+  ART.setPalette = key => {
+    pal = PALETTES[key] || PALETTES.lemon;
+    document.documentElement.dataset.pal = PALETTES[key] ? key : 'lemon';
+    BE.CONFETTI = pal.confetti;
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = PALETTES[key] === PALETTES.sunset ? '#fb973b' : '#118c8c';
+  };
+  ART.tint = i => pal.tints[i % pal.tints.length];
 
   /* ---------- Bubi, the talking bubble (the same face as the app icon). Moods: '', 'wave', 'cheer', 'sleep' ---------- */
   let uid = 0;
@@ -11,69 +29,95 @@
     const id = 'bb' + (++uid);
     const sleeping = mood === 'sleep';
     const eyes = sleeping
-      ? `<path d="M62 92q11 11 22 0M116 92q11 11 22 0" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`
-      : `<g class="bubi-eyes"><circle cx="73" cy="90" r="10.5" fill="${INK}"/><circle cx="127" cy="90" r="10.5" fill="${INK}"/><circle cx="77" cy="86" r="3.6" fill="#fff"/><circle cx="131" cy="86" r="3.6" fill="#fff"/></g>`;
+      ? `<path d="M62 92q11 11 22 0M116 92q11 11 22 0" fill="none" stroke="${pal.ink}" stroke-width="6" stroke-linecap="round"/>`
+      : `<g class="bubi-eyes"><circle cx="73" cy="90" r="10.5" fill="${pal.ink}"/><circle cx="127" cy="90" r="10.5" fill="${pal.ink}"/><circle cx="77" cy="86" r="3.6" fill="#fff"/><circle cx="131" cy="86" r="3.6" fill="#fff"/></g>`;
     const up = mood === 'cheer';
     const armL = up ? 'M28 112q-18-14-14-38' : 'M26 122q-18 6-16 24';
     const armR = up || mood === 'wave' ? 'M172 112q20-14 15-40' : 'M174 122q18 6 16 24';
-    const hand = (x, y) => `<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#c9bfe8" stroke-width="4"/>`;
+    const hand = (x, y) => `<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="${pal.line}" stroke-width="4"/>`;
     return `<svg class="bubi ${mood || ''} ${cls || ''}" viewBox="0 0 200 200" aria-hidden="true">
-      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eee9ff"/></linearGradient></defs>
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${pal.shade}"/></linearGradient></defs>
       <ellipse cx="100" cy="188" rx="62" ry="9" fill="#000" opacity=".12"/>
       <g class="bubi-body">
-        <ellipse cx="74" cy="170" rx="17" ry="11" fill="#ff8f6b"/><ellipse cx="126" cy="170" rx="17" ry="11" fill="#ff8f6b"/>
-        <g class="bubi-arm-l"><path d="${armL}" fill="none" stroke="#c9bfe8" stroke-width="9" stroke-linecap="round"/>${hand(up ? 14 : 10, up ? 74 : 146)}</g>
-        <g class="bubi-arm-r"><path d="${armR}" fill="none" stroke="#c9bfe8" stroke-width="9" stroke-linecap="round"/>${hand(up || mood === 'wave' ? 187 : 190, up || mood === 'wave' ? 72 : 146)}</g>
-        <path d="M100 30c47 0 79 25 79 70 0 44-32 68-79 68-10 0-20-1-28-4l-34 15c-5 2-9-2-7-7l8-25c-12-12-18-28-18-47 0-45 32-70 79-70z" fill="url(#${id})" stroke="#c9bfe8" stroke-width="5" stroke-linejoin="round"/>
-        <ellipse cx="55" cy="112" rx="13" ry="9" fill="#ffb0b8" opacity=".85"/><ellipse cx="145" cy="112" rx="13" ry="9" fill="#ffb0b8" opacity=".85"/>
+        <ellipse cx="74" cy="170" rx="17" ry="11" fill="${pal.feet}"/><ellipse cx="126" cy="170" rx="17" ry="11" fill="${pal.feet}"/>
+        <g class="bubi-arm-l"><path d="${armL}" fill="none" stroke="${pal.line}" stroke-width="9" stroke-linecap="round"/>${hand(up ? 14 : 10, up ? 74 : 146)}</g>
+        <g class="bubi-arm-r"><path d="${armR}" fill="none" stroke="${pal.line}" stroke-width="9" stroke-linecap="round"/>${hand(up || mood === 'wave' ? 187 : 190, up || mood === 'wave' ? 72 : 146)}</g>
+        <path d="M100 30c47 0 79 25 79 70 0 44-32 68-79 68-10 0-20-1-28-4l-34 15c-5 2-9-2-7-7l8-25c-12-12-18-28-18-47 0-45 32-70 79-70z" fill="url(#${id})" stroke="${pal.line}" stroke-width="5" stroke-linejoin="round"/>
+        <ellipse cx="55" cy="112" rx="13" ry="9" fill="${pal.cheek}" opacity=".85"/><ellipse cx="145" cy="112" rx="13" ry="9" fill="${pal.cheek}" opacity=".85"/>
         ${eyes}
-        ${sleeping ? `<circle cx="100" cy="120" r="8" fill="${INK}"/>` : `<path class="bubi-smile" d="M76 110q24 34 48 0z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
-        <g class="bubi-talk"><ellipse cx="100" cy="123" rx="21" ry="19" fill="${INK}"/><ellipse cx="100" cy="133" rx="12" ry="7" fill="#ff7b8a"/></g>`}
-        <g class="bubi-dot"><path d="M146 44q6-14 12-18" fill="none" stroke="#c9bfe8" stroke-width="5" stroke-linecap="round"/><circle cx="163" cy="22" r="13" fill="#7dd88f" stroke="#fff" stroke-width="4"/></g>
+        ${sleeping ? `<circle cx="100" cy="120" r="8" fill="${pal.ink}"/>` : `<path class="bubi-smile" d="M76 110q24 34 48 0z" fill="${pal.ink}" stroke="${pal.ink}" stroke-width="5" stroke-linejoin="round"/>
+        <g class="bubi-talk"><ellipse cx="100" cy="123" rx="21" ry="19" fill="${pal.ink}"/><ellipse cx="100" cy="133" rx="12" ry="7" fill="#ff7b8a"/></g>`}
+        <g class="bubi-dot"><path d="M146 44q6-14 12-18" fill="none" stroke="${pal.line}" stroke-width="5" stroke-linecap="round"/><circle cx="163" cy="22" r="13" fill="${pal.dot}" stroke="#fff" stroke-width="4"/></g>
       </g>
       ${sleeping ? `<g class="bubi-z" fill="#fff" font-family="inherit" font-weight="900"><text x="150" y="70" font-size="22">z</text><text x="168" y="48" font-size="30">z</text></g>` : ''}
     </svg>`;
   };
 
-  /* ---------- Scenery. Each theme has a sky (CSS gradient) and a strip of ground drawn in SVG ---------- */
-  ART.THEMES = {
-    home: { sky: 'linear-gradient(#8fd3ff 0%, #cdeeff 55%, #fff3cf 100%)', h: ['#bfe89a', '#98d97a', '#7cc864'], deco: 'meadow', sun: true, clouds: true },
-    1: { sky: 'linear-gradient(#a8dcff 0%, #ddf2ff 55%, #fff6d8 100%)', h: ['#c6ea9d', '#a3dc7d', '#86cc66'], deco: 'meadow', sun: true, clouds: true },
-    2: { sky: 'linear-gradient(#9fe7e0 0%, #d6f7f1 55%, #fff1d6 100%)', h: ['#aee3a6', '#86d29b', '#63bd8c'], deco: 'park', sun: true, clouds: true },
-    3: { sky: 'linear-gradient(#b9c9ff 0%, #e6e4ff 55%, #ffe9dc 100%)', h: ['#d4dcf7', '#b5d99a', '#93c97b'], deco: 'town', sun: true, clouds: true },
-    4: { sky: 'linear-gradient(#4b4594 0%, #8a77c4 55%, #f3c3d3 100%)', h: ['#8d7cc4', '#6f60ab', '#554a92'], deco: 'night', sun: false, clouds: false, night: true },
-    5: { sky: 'linear-gradient(#ffb7c9 0%, #ffd9cf 55%, #fff0c9 100%)', h: ['#f4c7a1', '#d9c27a', '#b5bf6c'], deco: 'castle', sun: true, clouds: true }
+  /* ---------- Scenery. Each theme has a sky (CSS gradient) and a drawing along the bottom (SVG) ---------- */
+  const lemon = (x, y, s, r) => `<g transform="translate(${x} ${y}) rotate(${r || 0}) scale(${s || 1})"><ellipse rx="34" ry="25" fill="#f2bb16"/><circle cx="33" cy="0" r="7" fill="#f2bb16"/><circle cx="-33" cy="0" r="6" fill="#bf820f"/><ellipse cx="-4" cy="8" rx="24" ry="13" fill="#bf820f" opacity=".22"/><ellipse cx="-10" cy="-10" rx="12" ry="6" fill="#fff3b0" opacity=".85"/></g>`;
+  const leaf = (x, y, s, r, c) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0C20-24 62-24 84 0C62 24 20 24 0 0Z" fill="${c || '#4c7f45'}"/><path d="M4 0H76" stroke="#bfd88a" stroke-width="2.5" opacity=".55"/></g>`;
+  const sprig = (x, y, s, r) => `<g transform="translate(${x} ${y}) rotate(${r || 0}) scale(${s || 1})">${leaf(0, 0, 1.2, -34)}${leaf(6, 4, 1, 4, '#3d6b38')}${leaf(0, 6, 1.1, 42, '#5b9150')}${leaf(-6, -2, .9, -78, '#3d6b38')}${lemon(24, 52, .95, 22)}${lemon(-28, 36, .75, -30)}</g>`;
+  const board = (x, y, s, r, c, stripe) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0-150C26-120 34-60 32 0C30 62 20 98 0 108C-20 98-30 62-32 0C-34-60-26-120 0-150Z" fill="${c}"/><path d="M0-142V102" stroke="#fff" stroke-width="3" opacity=".75"/><path d="M-30 6Q0 20 31 6" fill="none" stroke="${stripe || '#0e6973'}" stroke-width="6" opacity=".75"/><path d="M-8-110Q-22-60-20 0" fill="none" stroke="#fff" stroke-width="6" opacity=".3" stroke-linecap="round"/></g>`;
+  const tree = (x, y, s, c, fruit) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-7" y="-10" width="14" height="52" rx="6" fill="#8d6234"/><circle cx="0" cy="-34" r="34" fill="${c}"/><circle cx="-26" cy="-16" r="24" fill="${c}"/><circle cx="26" cy="-16" r="24" fill="${c}"/>${fruit ? [[-24, -22], [8, -50], [22, -14], [-4, -18]].map(p => `<ellipse cx="${p[0]}" cy="${p[1]}" rx="8" ry="6.5" fill="${fruit}"/>`).join('') : ''}</g>`;
+  const house = (x, y, s, wall, roof) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-34" y="-46" width="68" height="52" rx="4" fill="${wall}"/><path d="M-44-42L0-82L44-42z" fill="${roof}" stroke="${roof}" stroke-width="6" stroke-linejoin="round"/><rect x="-9" y="-22" width="18" height="28" rx="8" fill="#0e6973"/><rect x="-27" y="-34" width="13" height="13" rx="2" fill="#fff6c7"/><rect x="14" y="-34" width="13" height="13" rx="2" fill="#fff6c7"/></g>`;
+  const stars = () => `<g fill="#ffe27a">${[[90, 30], [210, 75], [330, 20], [470, 60], [600, 15], [730, 55], [860, 28], [1000, 70], [1120, 25], [540, 110], [780, 120]].map((p, i) => `<path class="twinkle" style="animation-delay:${i * -0.37}s" d="M${p[0]} ${p[1] - 9}l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z"/>`).join('')}</g>`;
+
+  const hills = (h, extra) => `<path d="M0 170C150 100 300 110 450 160S750 215 900 140S1100 100 1200 130V320H0z" fill="${h[0]}"/><path d="M0 225C200 165 360 190 520 225S860 245 1000 205S1150 190 1200 200V320H0z" fill="${h[1]}"/>${extra || ''}<path d="M0 292C220 258 420 272 620 292S1000 296 1200 266V320H0z" fill="${h[2]}"/>`;
+  const seaAndSand = (c, extra) => `<path d="M0 150Q150 132 300 150T600 150T900 150T1200 150V320H0z" fill="${c[0]}"/><path d="M0 178Q150 164 300 178T600 178T900 178T1200 178V320H0z" fill="${c[1]}"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"><path d="M90 200q26-10 52 0M410 193q26-10 52 0M720 204q26-10 52 0M1010 196q26-10 52 0"/></g><path d="M0 236C200 214 420 252 640 234S1000 214 1200 232V320H0z" fill="#fff" opacity=".75"/><path d="M0 246C200 226 420 262 640 244S1000 226 1200 242V320H0z" fill="${c[2]}"/>${extra || ''}`;
+
+  const DECO = {
+    lemontrees: h => hills(h, tree(120, 190, 1.35, '#199181', '#f2bb16') + tree(1075, 200, 1.1, '#118c8c', '#f2bb16') + tree(1150, 218, .75, '#199181', '#f2bb16') + lemon(330, 272, .55, -14) + lemon(392, 284, .45, 20) + lemon(820, 270, .5, 10)),
+    pool: () => '',
+    garden: h => hills(h, house(130, 215, 1.2, '#fff6e4', '#bf820f') + house(252, 236, .85, '#bad9ce', '#118c8c') + house(965, 222, 1.05, '#fbe08a', '#0e6973') + house(1075, 206, 1.3, '#fff6e4', '#199181') + tree(390, 232, .7, '#199181', '#f2bb16') + tree(840, 232, .75, '#118c8c', '#f2bb16')),
+    night: h => stars() + hills(h, tree(110, 200, 1.1, '#0b4d55') + tree(1090, 195, 1.25, '#0e5a63') + house(262, 236, .9, '#2f8088', '#0b4d55')),
+    grove: h => hills(h, tree(120, 195, 1.25, '#4c7f45', '#f2bb16') + tree(235, 228, .8, '#5b9150', '#f2bb16') + tree(930, 205, 1.1, '#4c7f45', '#f2bb16') + tree(1075, 190, 1.3, '#3d6b38', '#f2bb16') + sprig(600, 292, .6, -90)),
+    beach: c => seaAndSand(c, '<g fill="#bf820f" opacity=".35"><circle cx="330" cy="292" r="4"/><circle cx="470" cy="306" r="3"/><circle cx="760" cy="288" r="4"/><circle cx="880" cy="304" r="3"/></g>'),
+    sunsethills: h => hills(h, tree(120, 195, 1.2, '#199181') + tree(215, 232, .7, '#68af9b') + tree(1085, 195, 1.15, '#199181') + house(930, 232, .85, '#ffd29b', '#bf0034')),
+    sunsettown: h => hills(h, house(130, 215, 1.2, '#ffe2c0', '#e84e5e') + house(252, 236, .85, '#ffc4b2', '#199181') + house(965, 222, 1.05, '#bfe0d6', '#bf0034') + house(1075, 206, 1.3, '#ffd29b', '#f97958') + tree(390, 232, .7, '#199181') + tree(840, 232, .75, '#68af9b')),
+    sunsetnight: h => stars() + hills(h, tree(110, 200, 1.1, '#0f4a45') + tree(1090, 195, 1.25, '#12554e') + house(262, 236, .9, '#8a3a52', '#5c2238'))
   };
-  const tree = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-7" y="-10" width="14" height="52" rx="6" fill="#a8764a"/><circle cx="0" cy="-34" r="34" fill="${c}"/><circle cx="-26" cy="-16" r="24" fill="${c}"/><circle cx="26" cy="-16" r="24" fill="${c}"/><circle cx="-10" cy="-44" r="9" fill="#fff" opacity=".22"/></g>`;
-  const flower = (x, y, c, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><path d="M0 0v18" stroke="#4e9a46" stroke-width="3"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="${(Math.cos(a * Math.PI / 180) * 7).toFixed(1)}" cy="${(Math.sin(a * Math.PI / 180) * 7).toFixed(1)}" r="6" fill="${c}"/>`).join('')}<circle r="5" fill="#ffd43b"/></g>`;
-  const house = (x, y, s, wall, roof) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-34" y="-46" width="68" height="52" rx="4" fill="${wall}"/><path d="M-44-42L0-82L44-42z" fill="${roof}" stroke="${roof}" stroke-width="6" stroke-linejoin="round"/><rect x="-9" y="-22" width="18" height="28" rx="8" fill="#8a5a4a"/><rect x="-27" y="-34" width="13" height="13" rx="2" fill="#fff6c7"/><rect x="14" y="-34" width="13" height="13" rx="2" fill="#fff6c7"/></g>`;
-  const balloon = (x, y, c) => `<g class="bob" style="animation-delay:${(x % 7) * -0.6}s"><path d="M${x} ${y + 30}q8 18-2 40" fill="none" stroke="#7a6f9a" stroke-width="2"/><ellipse cx="${x}" cy="${y}" rx="24" ry="30" fill="${c}"/><ellipse cx="${x - 8}" cy="${y - 10}" rx="6" ry="9" fill="#fff" opacity=".45"/></g>`;
-  function deco(kind) {
-    switch (kind) {
-      case 'meadow': return tree(120, 190, 1.35, '#5fb45a') + tree(1075, 200, 1.1, '#6cc063') + tree(1150, 215, .75, '#58a954')
-        + [[250, 262, '#ff7b9c'], [330, 285, '#fff'], [470, 272, '#b197fc'], [700, 288, '#ff9f68'], [820, 268, '#ff7b9c'], [950, 286, '#fff'], [60, 280, '#fff']].map(f => flower(f[0], f[1], f[2], 1.2)).join('');
-      case 'park': return tree(100, 195, 1.2, '#4fb98a') + tree(1100, 190, 1.3, '#5cc596') + balloon(240, 60, '#ff7b7b') + balloon(960, 40, '#ffd43b') + balloon(1020, 95, '#74c0fc')
-        + [[300, 280, '#fff'], [760, 288, '#ff7b9c'], [900, 272, '#ffd43b']].map(f => flower(f[0], f[1], f[2], 1.1)).join('');
-      case 'town': return house(130, 215, 1.2, '#ffd6a5', '#ff8f6b') + house(250, 235, .85, '#fff0b3', '#7aa2f7') + house(960, 220, 1.05, '#cdeac0', '#e56b8c') + house(1075, 205, 1.3, '#ffc9de', '#9775fa') + tree(390, 232, .7, '#6cc063') + tree(840, 232, .75, '#5fb45a');
-      case 'night': return `<g fill="#fff2b0">${[[90, 30], [210, 75], [330, 20], [470, 60], [600, 15], [730, 55], [860, 28], [1000, 70], [1120, 25], [540, 110], [780, 120]].map((p, i) => `<path class="twinkle" style="animation-delay:${i * -0.37}s" d="M${p[0]} ${p[1] - 9}l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z"/>`).join('')}</g>` + tree(110, 200, 1.1, '#3f3a78') + tree(1090, 195, 1.25, '#47417f') + house(260, 235, .9, '#6a5fa8', '#463d84');
-      case 'castle': return `<g transform="translate(930 205)"><rect x="-90" y="-60" width="180" height="70" fill="#ffd9e6"/><rect x="-112" y="-110" width="44" height="120" fill="#ffc9de"/><rect x="68" y="-110" width="44" height="120" fill="#ffc9de"/><rect x="-24" y="-132" width="48" height="142" fill="#ffd9e6"/><path d="M-118-108L-90-160L-62-108zM62-108L90-160L118-108zM-32-130L0-190L32-130z" fill="#9775fa" stroke="#9775fa" stroke-width="5" stroke-linejoin="round"/><path d="M-14 10v-34a14 14 0 0128 0v34z" fill="#8a5a4a"/></g>` + tree(120, 195, 1.2, '#7fb069') + tree(250, 225, .8, '#94bd6f');
+
+  const SETS = {
+    lemon: {
+      home: { sky: 'linear-gradient(165deg, #0e6973 0%, #118c8c 45%, #2aa7a2 100%)', deco: 'pool', water: true, dark: true },
+      1: { sky: 'linear-gradient(#9fd0c4 0%, #cfe8df 55%, #fff6dc 100%)', deco: 'lemontrees', h: ['#a9d4bd', '#68af9b', '#199181'], sun: true, clouds: true },
+      2: { sky: 'linear-gradient(165deg, #118c8c 0%, #34aca6 55%, #7ecbc2 100%)', deco: 'pool', water: true, dark: true },
+      3: { sky: 'linear-gradient(#bad9ce 0%, #e3f1ea 55%, #fff6e4 100%)', deco: 'garden', h: ['#cfe3c4', '#9cc9a5', '#68af9b'], sun: true, clouds: true },
+      4: { sky: 'linear-gradient(#083f47 0%, #0e6973 55%, #3f9b95 100%)', deco: 'night', h: ['#12767c', '#0e6168', '#0a4a52'], dark: true },
+      5: { sky: 'linear-gradient(#f2bb16 0%, #f8d877 50%, #fff4cf 100%)', deco: 'grove', h: ['#c9c76a', '#8fae55', '#118c8c'], sun: true, clouds: true }
+    },
+    sunset: {
+      home: { sky: 'linear-gradient(#2f9e92 0%, #8fc9b6 15%, #ffd2a8 32%, #fb9a6b 52%, #f97958 62%, #fb973b 76%, #ffd89a 100%)', deco: 'beach', sea: ['#199181', '#14796c', '#f3c999'], sun: true, clouds: true },
+      1: { sky: 'linear-gradient(#ffd3c2 0%, #ffe6d3 55%, #fff6e4 100%)', deco: 'sunsethills', h: ['#a8d6c4', '#68af9b', '#199181'], sun: true, clouds: true },
+      2: { sky: 'linear-gradient(#9fd3c7 0%, #d8ecdf 55%, #fff1d4 100%)', deco: 'beach', sea: ['#68af9b', '#199181', '#f6d3a4'], sun: true, clouds: true },
+      3: { sky: 'linear-gradient(#f97958 0%, #fda27c 45%, #ffe0bd 100%)', deco: 'sunsettown', h: ['#f3b98f', '#68af9b', '#199181'], sun: true, clouds: true },
+      4: { sky: 'linear-gradient(#0f3f45 0%, #5d2c4a 55%, #e84e5e 100%)', deco: 'sunsetnight', h: ['#7c2f4c', '#5a2440', '#3d1a33'], dark: true },
+      5: { sky: 'linear-gradient(#e84e5e 0%, #f97958 40%, #fb973b 70%, #ffd89a 100%)', deco: 'beach', sea: ['#199181', '#14796c', '#f3c999'], sun: true, clouds: true }
     }
+  };
+  const ripples = () => `<svg class="ripples" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#d9fff7" stroke-width="3" stroke-linecap="round" opacity=".34">
+    <path d="M30 70q30-22 62 0t58 6q26-16 52-2M44 96q22 14 46 2M300 34q34-20 66 2t62 0M330 62q20 16 44 6M470 150q24-18 52-4t54-2M80 230q32-20 62 2t66-2q24-14 48 2M110 258q22 14 48 0M390 290q30-22 60 0t62 2M420 320q22 14 46 2M20 400q28-20 58 0t60 2M240 440q34-22 68 0t64 0q22-14 44 0M270 470q22 16 50 2M450 520q28-20 58 0t60 0M60 540q30-20 60 2t58-4"/></g></svg>`;
+  // things floating at the edges are placed one by one, so a tall phone does not crop them away
+  const piece = (cls, box, inner) => `<svg class="deco ${cls}" viewBox="${box}" aria-hidden="true">${inner}</svg>`;
+  function floating(t) {
+    if (t.deco === 'pool') return piece('sprig-tl', '-80 -85 200 175', sprig(0, 0, 1, 12)) + piece('lm1', '-45 -35 90 70', lemon(0, 0, 1, -24)) + piece('lm2', '-45 -35 90 70', lemon(0, 0, 1, 18))
+      + piece('lm3', '-45 -35 90 70', lemon(0, 0, 1, 40)) + piece('sprig-bl', '-80 -85 200 175', sprig(0, 0, 1, -14)) + piece('sprig-br', '-80 -85 200 175', sprig(0, 0, 1, 176));
+    if (t.deco === 'beach') return piece('boards-l', '-45 -160 180 285', board(0, 0, 1, -9, '#e84e5e', '#bf0034') + board(82, 16, .9, 7, '#fb973b'))
+      + piece('boards-r', '-45 -160 180 285', board(0, 14, .92, -6, '#199181', '#fff') + board(84, 0, 1.05, 9, '#f97958', '#bf0034'));
     return '';
   }
   function ground(t) {
-    return `<svg class="ground" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <path d="M0 170C150 100 300 110 450 160S750 215 900 140S1100 100 1200 130V320H0z" fill="${t.h[0]}"/>
-      <path d="M0 225C200 165 360 190 520 225S860 245 1000 205S1150 190 1200 200V320H0z" fill="${t.h[1]}"/>
-      ${deco(t.deco)}
-      <path d="M0 292C220 258 420 272 620 292S1000 296 1200 266V320H0z" fill="${t.h[2]}"/></svg>`;
+    const body = t.deco === 'beach' ? DECO.beach(t.sea) : DECO[t.deco](t.h);
+    return `<svg class="ground" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${body}</svg>`;
   }
   const cloud = (cls) => `<svg class="cloud ${cls}" viewBox="0 0 120 60" aria-hidden="true"><path d="M26 52C10 52 4 44 4 36s7-15 17-14C24 11 34 6 45 9 51 3 59 1 68 4c9 3 14 9 15 17 3-2 7-3 11-2 9 1 16 8 16 16 0 10-8 17-19 17z" fill="#fff"/></svg>`;
   // the backdrop element for a theme; calm = quieter version behind a game
   ART.scene = function (key, calm) {
-    const t = ART.THEMES[key] || ART.THEMES.home;
-    const d = document.createElement('div'); d.className = 'scene' + (calm ? ' calm' : '') + (t.night ? ' night' : '');
+    const set = SETS[document.documentElement.dataset.pal] || SETS.lemon;
+    const t = set[key] || set.home;
+    const d = document.createElement('div'); d.className = 'scene' + (calm ? ' calm' : '') + (t.dark ? ' dark' : '') + (t.water ? ' water' : '');
     d.style.background = t.sky;
-    d.innerHTML = (t.sun ? '<div class="sun"></div>' : '<div class="moonlight"></div>') + (t.clouds ? cloud('c1') + cloud('c2') + cloud('c3') : '') + ground(t);
+    d.innerHTML = (t.water ? ripples() : t.sun ? '<div class="sun"></div>' : '<div class="moonlight"></div>') + (t.clouds ? cloud('c1') + cloud('c2') + cloud('c3') : '') + ground(t) + floating(t);
     return d;
   };
 
@@ -94,7 +138,7 @@
   ART.icon = n => `<svg class="ic-svg ic-${n}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 
   /* ---------- Stars ---------- */
-  ART.star = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 5.8 6.300.900-4.600 4.400 1.100 6.300L12 17l-5.600 3 1.100-6.3-4.600-4.4 6.300-.9z" fill="${on ? '#ffc933' : '#e6e0f2'}" stroke="${on ? '#e79a00' : '#cfc6e4'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+  ART.star = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 5.8 6.300.900-4.600 4.400 1.100 6.300L12 17l-5.600 3 1.100-6.3-4.600-4.4 6.300-.9z" fill="${on ? pal.star : pal.starOff}" stroke="${on ? pal.starLine : pal.line}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
   ART.stars = n => [0, 1, 2].map(i => ART.star(i < n)).join('');
 
   /* ---------- Rewards for the sticker book (pictures come from the 3D emoji set) ---------- */
