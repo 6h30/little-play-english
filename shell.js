@@ -7,7 +7,7 @@
   let curApi = null, playSec = 0, view = 'home', mapLevel = S.level, runId = 0;
   S.plang = S.plang || ((navigator.language || '').toLowerCase().startsWith('vi') ? 'vi' : 'en');
   const ART = BE.ART;
-  S.pal = S.pal || 'lemon'; ART.setPalette(S.pal);
+  S.pal = S.pal || 'sunset'; ART.setPalette(S.pal);
   const tr = (en, vi) => S.plang === 'vi' ? vi : en;
 
   let voiceUnlocked = false;
