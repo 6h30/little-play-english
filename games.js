@@ -189,7 +189,7 @@
 
   /* ---------- the child chooses what to play next ---------- */
   const LIST = GAMES.LIST = [
-    { id: 'care', name: 'Take care of me', vi: 'Chăm sóc Bubi', pic: () => BE.ART.act('breakfast') },
+    { id: 'care', name: 'Take care of me', vi: 'Chăm sóc Tắc Kè', pic: () => BE.ART.act('breakfast') },
     { id: 'peek', name: 'Peekaboo', vi: 'Ú òa', pic: () => `<div class="pk-mini">${boxSvg('#e84e5e')}<span class="pic">🐱</span></div>` },
     { id: 'bubbles', name: 'Bubbles', vi: 'Bong bóng', pic: () => `<div class="bub-mini"><i><span class="pic">🐶</span></i><i><span class="pic">🍎</span></i><i><span class="pic">⚽</span></i></div>` }
   ];

@@ -58,7 +58,7 @@
       const btns = grid.querySelector('.home-btns');
       btns.appendChild(bigButton('start', 'play', tr("Today's adventure", 'Cuộc phiêu lưu hôm nay'), tr(`Level ${L.n} · ${L.name}`, `Bậc ${L.n} · ${L.vi}`), startDaily));
       const row = document.createElement('div'); row.className = 'home-row'; btns.appendChild(row);
-      row.appendChild(bigButton('tile games', 'smile', tr('Games', 'Trò chơi'), tr('with Bubi', 'cùng Bubi'), () => { Voice.say("Let's play!"); view = 'games'; renderMenu(); }));
+      row.appendChild(bigButton('tile games', 'smile', tr('Games', 'Trò chơi'), tr('with Gecko', 'cùng Tắc Kè'), () => { Voice.say("Let's play!"); view = 'games'; renderMenu(); }));
       row.appendChild(bigButton('tile play', 'map', tr('Explore', 'Khám phá'), tr(`${BE.WORLDS.length} worlds`, `${BE.WORLDS.length} chủ đề`), () => { Voice.say('Play!'); view = 'map'; mapLevel = S.level; renderMenu(); }));
       row.appendChild(bigButton('tile album', 'book', tr('Stickers', 'Sticker'), `${got} / ${ART.STICKERS.length}`, () => { view = 'album'; renderMenu(); }));
       onTap(grid.querySelector('.hero'), () => { Snd.pop(2); Voice.say('Hello!'); });
@@ -298,7 +298,7 @@
         <li><b>${tr('Short sessions.', 'Phiên ngắn.')}</b> ${tr('The WHO advises no more than 1 hour of screen time a day at ages 2 to 4. The play timer defaults to 10 minutes.', 'WHO khuyên không quá 1 giờ màn hình mỗi ngày với bé 2–4 tuổi. Hẹn giờ mặc định là 10 phút.')}</li>
       </ul></details>
       <details><summary>${tr('Credits and honest limits', 'Ghi công và giới hạn')}</summary>
-        <p class="note">${tr('Pictures: Fluent Emoji (3D) by Microsoft, MIT License (github.com/microsoft/fluentui-emoji). Voice: computer-generated with Kokoro-82M (Apache-2.0), voice "af_heart"; letter sounds are approximate. This is a trial version and has not been tested with children yet. Progress is saved only in this browser and is never sent anywhere. Drawings and mascot © 2026 Oriziro.', 'Hình: Fluent Emoji (3D) của Microsoft, giấy phép MIT (github.com/microsoft/fluentui-emoji). Giọng đọc: do máy tạo bằng Kokoro-82M (Apache-2.0), giọng "af_heart"; âm của chữ cái chỉ gần đúng. Đây là bản thử, chưa thử với bé thật. Tiến bộ chỉ lưu trong trình duyệt này, không gửi đi đâu. Hình vẽ và nhân vật © 2026 Oriziro.')}</p></details>
+        <p class="note">${tr('Pictures: Fluent Emoji (3D) by Microsoft, MIT License (github.com/microsoft/fluentui-emoji). Voice: computer-generated with Kokoro-82M (Apache-2.0), voice "af_heart"; letter sounds are approximate. This is a trial version and has not been tested with children yet. Progress is saved only in this browser and is never sent anywhere. Gecko pictures were made with AI image generation for this app. © 2026 Oriziro.', 'Hình: Fluent Emoji (3D) của Microsoft, giấy phép MIT (github.com/microsoft/fluentui-emoji). Giọng đọc: do máy tạo bằng Kokoro-82M (Apache-2.0), giọng "af_heart"; âm của chữ cái chỉ gần đúng. Đây là bản thử, chưa thử với bé thật. Tiến bộ chỉ lưu trong trình duyệt này, không gửi đi đâu. Hình tắc kè được tạo bằng AI riêng cho app này. © 2026 Oriziro.')}</p></details>
       <div class="row"><span>${tr('Progress', 'Tiến bộ')}</span><button id="resetProg" class="btn">↺ ${tr('Start over', 'Làm lại từ đầu')}</button></div>`;
   }
   panel.addEventListener('click', e => {

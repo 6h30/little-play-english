@@ -476,3 +476,15 @@ html[data-pal="sunset"] #splash { background: linear-gradient(#f08a72, #fb973b 6
 @media (orientation: landscape) and (max-height: 520px) { .care-opts .opt .pic { font-size: min(11vw, 22vh); } }
 .own-pic { width: 1em; height: 1em; vertical-align: -.1em; display: inline-block; }
 #grid.map .card .ic .act { width: 112%; height: auto; }
+
+/* ---------- the gecko pictures ---------- */
+.bubi .bubi-body, .bubi.sleep .bubi-body, .bubi.wave .bubi-body { animation: gecko-idle 2.8s ease-in-out infinite; transform-origin: 100px 192px; }
+.bubi.cheer .bubi-body { animation: bubi-jump .75s ease-in-out infinite; }
+body.speaking .bubi .bubi-body { animation: gecko-talk .42s ease-in-out infinite alternate; }
+.prompt .bubi .bubi-body { animation: none; }
+@keyframes gecko-idle { 50% { transform: scale(1.025, .975); } }
+@keyframes gecko-talk { from { transform: scale(1, 1); } to { transform: scale(1.03, .95) rotate(-2deg); } }
+.card-m .act, .q-opts .opt .act { max-height: 80%; }
+.q-scene .big-pic .act, .demo-card .act, .mv .actor.drawn .act { background: transparent; }
+.mv.with-act .actor.drawn { background: #fff; border-radius: 36px; padding: 8px; box-shadow: 0 8px 0 var(--soft); }
+.prompt .bubi { width: 62px; height: 62px; margin: -6px 0; }
