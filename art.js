@@ -26,6 +26,8 @@
 
   /* ---------- Bubi, the talking bubble (the same face as the app icon). Moods: '', 'wave', 'cheer', 'sleep' ---------- */
   let uid = 0;
+  // the scenery pieces of canh.js have two colour slots
+  const paint = ART.paint = (name, a, b) => BE.CANH[name].split('#0000a1').join(a).split('#0000b2').join(b || a);
   ART.bubi = function (mood, cls) {
     const id = 'bb' + (++uid);
     const sleeping = mood === 'sleep';
@@ -55,16 +57,18 @@
   };
 
   /* ---------- Scenery. Each theme has a sky (CSS gradient) and a drawing along the bottom (SVG) ---------- */
-  const lemon = (x, y, s, r) => `<g transform="translate(${x} ${y}) rotate(${r || 0}) scale(${s || 1})"><ellipse rx="34" ry="25" fill="#f2bb16"/><circle cx="33" cy="0" r="7" fill="#f2bb16"/><circle cx="-33" cy="0" r="6" fill="#bf820f"/><ellipse cx="-4" cy="8" rx="24" ry="13" fill="#bf820f" opacity=".22"/><ellipse cx="-10" cy="-10" rx="12" ry="6" fill="#fff3b0" opacity=".85"/></g>`;
+  // an ink line along the top of the hills and the water
+  const INK = 'stroke="#123f39" stroke-width="2.5" stroke-opacity=".5"';
+  const lemon = (x, y, s, r) => `<g transform="translate(${x} ${y}) rotate(${r || 0}) scale(${s || 1})"><ellipse rx="34" ry="25" fill="#f2bb16" ${INK}/><circle cx="33" cy="0" r="7" fill="#f2bb16"/><circle cx="-33" cy="0" r="6" fill="#bf820f"/><ellipse cx="-4" cy="8" rx="24" ry="13" fill="#bf820f" opacity=".22"/><ellipse cx="-10" cy="-10" rx="12" ry="6" fill="#fff3b0" opacity=".85"/></g>`;
   const leaf = (x, y, s, r, c) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0C20-24 62-24 84 0C62 24 20 24 0 0Z" fill="${c || '#4c7f45'}"/><path d="M4 0H76" stroke="#bfd88a" stroke-width="2.5" opacity=".55"/></g>`;
   const sprig = (x, y, s, r) => `<g transform="translate(${x} ${y}) rotate(${r || 0}) scale(${s || 1})">${leaf(0, 0, 1.2, -34)}${leaf(6, 4, 1, 4, '#3d6b38')}${leaf(0, 6, 1.1, 42, '#5b9150')}${leaf(-6, -2, .9, -78, '#3d6b38')}${lemon(24, 52, .95, 22)}${lemon(-28, 36, .75, -30)}</g>`;
-  const board = (x, y, s, r, c, stripe) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0-150C26-120 34-60 32 0C30 62 20 98 0 108C-20 98-30 62-32 0C-34-60-26-120 0-150Z" fill="${c}"/><path d="M0-142V102" stroke="#fff" stroke-width="3" opacity=".75"/><path d="M-30 6Q0 20 31 6" fill="none" stroke="${stripe || '#0e6973'}" stroke-width="6" opacity=".75"/><path d="M-8-110Q-22-60-20 0" fill="none" stroke="#fff" stroke-width="6" opacity=".3" stroke-linecap="round"/></g>`;
-  const tree = (x, y, s, c, fruit) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-7" y="-10" width="14" height="52" rx="6" fill="#8d6234"/><circle cx="0" cy="-34" r="34" fill="${c}"/><circle cx="-26" cy="-16" r="24" fill="${c}"/><circle cx="26" cy="-16" r="24" fill="${c}"/>${fruit ? [[-24, -22], [8, -50], [22, -14], [-4, -18]].map(p => `<ellipse cx="${p[0]}" cy="${p[1]}" rx="8" ry="6.5" fill="${fruit}"/>`).join('') : ''}</g>`;
-  const house = (x, y, s, wall, roof) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-34" y="-46" width="68" height="52" rx="4" fill="${wall}"/><path d="M-44-42L0-82L44-42z" fill="${roof}" stroke="${roof}" stroke-width="6" stroke-linejoin="round"/><rect x="-9" y="-22" width="18" height="28" rx="8" fill="#0e6973"/><rect x="-27" y="-34" width="13" height="13" rx="2" fill="#fff6c7"/><rect x="14" y="-34" width="13" height="13" rx="2" fill="#fff6c7"/></g>`;
+  const board = (x, y, s, r, c, stripe) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${paint('board', c, stripe || '#0e6973')}</g>`;
+  const tree = (x, y, s, c, fruit) => `<g transform="translate(${x} ${y}) scale(${s})">${BE.CANH.trunk}${paint('crown', c)}${fruit ? paint('fruit', c, fruit) : ''}</g>`;
+  const house = (x, y, s, wall, roof) => `<g transform="translate(${x} ${y}) scale(${s})">${paint('house', wall, roof)}</g>`;
   const stars = () => `<g fill="#ffe27a">${[[90, 30], [210, 75], [330, 20], [470, 60], [600, 15], [730, 55], [860, 28], [1000, 70], [1120, 25], [540, 110], [780, 120]].map((p, i) => `<path class="twinkle" style="animation-delay:${i * -0.37}s" d="M${p[0]} ${p[1] - 9}l2.6 6.4 6.4 2.6-6.4 2.6-2.6 6.4-2.6-6.4-6.4-2.6 6.4-2.6z"/>`).join('')}</g>`;
 
-  const hills = (h, extra) => `<path d="M0 170C150 100 300 110 450 160S750 215 900 140S1100 100 1200 130V320H0z" fill="${h[0]}"/><path d="M0 225C200 165 360 190 520 225S860 245 1000 205S1150 190 1200 200V320H0z" fill="${h[1]}"/>${extra || ''}<path d="M0 292C220 258 420 272 620 292S1000 296 1200 266V320H0z" fill="${h[2]}"/>`;
-  const seaAndSand = (c, extra) => `<path d="M0 150Q150 132 300 150T600 150T900 150T1200 150V320H0z" fill="${c[0]}"/><path d="M0 178Q150 164 300 178T600 178T900 178T1200 178V320H0z" fill="${c[1]}"/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"><path d="M90 200q26-10 52 0M410 193q26-10 52 0M720 204q26-10 52 0M1010 196q26-10 52 0"/></g><path d="M0 236C200 214 420 252 640 234S1000 214 1200 232V320H0z" fill="#fff" opacity=".75"/><path d="M0 246C200 226 420 262 640 244S1000 226 1200 242V320H0z" fill="${c[2]}"/>${extra || ''}`;
+  const hills = (h, extra) => `<path d="M0 170C150 100 300 110 450 160S750 215 900 140S1100 100 1200 130V320H0z" fill="${h[0]}" ${INK}/><path d="M0 225C200 165 360 190 520 225S860 245 1000 205S1150 190 1200 200V320H0z" fill="${h[1]}" ${INK}/>${extra || ''}<path d="M0 292C220 258 420 272 620 292S1000 296 1200 266V320H0z" fill="${h[2]}" ${INK}/>`;
+  const seaAndSand = (c, extra) => `<path d="M0 150Q150 132 300 150T600 150T900 150T1200 150V320H0z" fill="${c[0]}" ${INK}/><path d="M0 178Q150 164 300 178T600 178T900 178T1200 178V320H0z" fill="${c[1]}" ${INK}/><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55"><path d="M90 200q26-10 52 0M410 193q26-10 52 0M720 204q26-10 52 0M1010 196q26-10 52 0"/></g><path d="M0 236C200 214 420 252 640 234S1000 214 1200 232V320H0z" fill="#fff" opacity=".75"/><path d="M0 246C200 226 420 262 640 244S1000 226 1200 242V320H0z" fill="${c[2]}" ${INK}/>${extra || ''}`;
 
   const DECO = {
     lemontrees: h => hills(h, tree(120, 190, 1.35, '#199181', '#f2bb16') + tree(1075, 200, 1.1, '#118c8c', '#f2bb16') + tree(1150, 218, .75, '#199181', '#f2bb16') + lemon(330, 272, .55, -14) + lemon(392, 284, .45, 20) + lemon(820, 270, .5, 10)),
@@ -111,14 +115,14 @@
     const body = t.deco === 'beach' ? DECO.beach(t.sea) : DECO[t.deco](t.h);
     return `<svg class="ground" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${body}</svg>`;
   }
-  const cloud = (cls) => `<svg class="cloud ${cls}" viewBox="0 0 120 60" aria-hidden="true"><path d="M26 52C10 52 4 44 4 36s7-15 17-14C24 11 34 6 45 9 51 3 59 1 68 4c9 3 14 9 15 17 3-2 7-3 11-2 9 1 16 8 16 16 0 10-8 17-19 17z" fill="#fff"/></svg>`;
+  const cloud = (cls) => `<svg class="cloud ${cls}" viewBox="0 0 120 60" aria-hidden="true">${BE.CANH.cloud}</svg>`;
   // the backdrop element for a theme; calm = quieter version behind a game
   ART.scene = function (key, calm) {
     const set = SETS[document.documentElement.dataset.pal] || SETS.lemon;
     const t = set[key] || set.home;
     const d = document.createElement('div'); d.className = 'scene' + (calm ? ' calm' : '') + (t.dark ? ' dark' : '') + (t.water ? ' water' : '');
     d.style.background = t.sky;
-    d.innerHTML = (t.water ? ripples() : t.sun ? '<div class="sun"></div>' : '<div class="moonlight"></div>') + (t.clouds ? cloud('c1') + cloud('c2') + cloud('c3') : '') + ground(t) + floating(t);
+    d.innerHTML = (t.water ? ripples() : `<svg class="${t.sun ? 'sun' : 'moonlight'}" viewBox="-2 -2 104 104" aria-hidden="true">${BE.CANH[t.sun ? 'sun' : 'moon']}</svg>`) + (t.clouds ? cloud('c1') + cloud('c2') + cloud('c3') : '') + ground(t) + floating(t);
     return d;
   };
 
@@ -141,10 +145,10 @@
   ART.icon = n => `<svg class="ic-svg ic-${n}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 
   /* ---------- Stars ---------- */
-  ART.star = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 5.8 6.300.900-4.600 4.400 1.100 6.300L12 17l-5.600 3 1.100-6.3-4.600-4.4 6.300-.9z" fill="${on ? pal.star : pal.starOff}" stroke="${on ? pal.starLine : pal.line}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+  ART.star = on => `<svg class="star${on ? ' on' : ''}" viewBox="0 0 100 100" aria-hidden="true">${paint('star', on ? pal.star : pal.starOff)}</svg>`;
   ART.stars = n => [0, 1, 2].map(i => ART.star(i < n)).join('');
 
-  /* ---------- Rewards for the sticker book (pictures come from the 3D emoji set) ---------- */
+  /* ---------- Rewards for the sticker book (their pictures are the drawings in img/, looked up by emoji) ---------- */
   ART.STICKERS = ['🦁', '🐘', '🦒', '🐵', '🐰', '🐻', '🐸', '🦋', '🐝', '🐢', '🐟', '🦆', '🚀', '🚂', '🚁', '⛵', '🍓', '🍉', '🎈', '🎂', '🧸', '🪁', '🌻', '🚌'];
 
   /* ---------- Put the drawings on the fixed buttons of the page ---------- */

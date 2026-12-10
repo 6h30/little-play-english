@@ -90,7 +90,7 @@
   };
 
   /* ---------- 2. peekaboo boxes ---------- */
-  const boxSvg = c => `<svg class="pk-svg" viewBox="0 0 100 100" aria-hidden="true"><rect x="12" y="42" width="76" height="52" rx="9" fill="${c}" stroke="#fff" stroke-width="4"/><path d="M50 44v50" stroke="#fff" stroke-width="9" opacity=".7"/><g class="pk-lid"><rect x="6" y="28" width="88" height="20" rx="8" fill="${c}" stroke="#fff" stroke-width="4"/><path d="M50 28v20" stroke="#fff" stroke-width="9" opacity=".7"/><path d="M50 28C34 8 20 20 34 28zM50 28C66 8 80 20 66 28z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></g></svg>`;
+  const boxSvg = c => `<svg class="pk-svg" viewBox="0 0 100 100" aria-hidden="true">${BE.ART.paint('box', c)}<g class="pk-lid">${BE.ART.paint('lid', c, '#ffc93c')}</g></svg>`;
   ACT.peek = async function (api, o) {
     BE.setTip && BE.setTip('peek');
     o = o || {};

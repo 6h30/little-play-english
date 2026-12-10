@@ -33,11 +33,11 @@
 .cnt { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 92vw; gap: 4px; }
 .sw-big { width: calc(var(--sh, 120px) * .8); height: calc(var(--sh, 120px) * .8); border-radius: 50%; display: block; box-shadow: inset 0 -8px 0 rgba(0,0,0,.14); }
 .ps { position: relative; width: calc(var(--os) * .92); height: calc(var(--os) * .92); }
-.ps .pbox { position: absolute; left: 50%; transform: translateX(-50%); width: 64%; height: 40%; background: #c8935a; border: 3px solid #8a5a2b; border-radius: 6px 6px 14px 14px; box-shadow: inset 0 -8px 0 rgba(0,0,0,.14); }
-.ps .pobj { position: absolute; left: 50%; transform: translateX(-50%); font-size: calc(var(--os) * .36); line-height: 1; }
-.ps.in .pbox { bottom: 10%; } .ps.in .pobj { bottom: 24%; z-index: 2; }
-.ps.on .pbox { bottom: 10%; } .ps.on .pobj { bottom: 50%; }
-.ps.under .pbox { top: 6%; } .ps.under .pobj { bottom: 4%; }
+.ps img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.ps img.pobj { left: 50%; top: auto; transform: translateX(-50%); }
+.ps.in .pobj { width: 86%; height: 86%; bottom: 8.5%; }
+.ps.on .pobj { width: 68%; height: 68%; bottom: 33.6%; }
+.ps.under .pobj { width: 60%; height: 60%; bottom: 5%; }
 .card-m .pic { font-size: calc(var(--os) * .5); line-height: 1.1; }
 .card-m .lb { font-size: calc(var(--os) * .15); }
 .card-m.seen { box-shadow: 0 6px 0 rgba(0,0,0,.14), 0 0 0 5px #ffd43b; }
@@ -83,7 +83,9 @@
     : (it.art && BE.ART && BE.ART.act) ? BE.ART.act(it.art) : it.c
     ? `<span class="sw" style="background:${it.c}${it.c === '#ffffff' ? ';box-shadow:inset 0 0 0 4px #ddd' : ''}"></span>`
     : `<span class="pic" data-m="${motion(it)}">${it.e}</span>`;
-  const posScene = (pos, e) => `<div class="ps ${pos}"><span class="pbox"></span><span class="pobj">${e || '🐱'}</span></div>`;
+  // three layers, so the cat can really get in, on or under the box
+  const psImg = (n, cls) => `<img${cls ? ` class="${cls}"` : ''} src="img/v_ps_${n}.webp" alt="" draggable="false">`;
+  const posScene = pos => `<div class="ps ${pos}">${pos === 'in' ? psImg('back') : pos === 'under' ? psImg('stand') : psImg('box')}${psImg('cat', 'pobj')}${pos === 'in' ? psImg('box') : ''}</div>`;
   function others(it, n) {
     const pool = shuffle(BE.world(it.wid).items.filter(i => i.id !== it.id && (it.w === 'hello' || i.w !== 'hello')));   // a greeting is not a wrong "person"
     return shuffle([it].concat(pool.slice(0, Math.max(1, n - 1))));
