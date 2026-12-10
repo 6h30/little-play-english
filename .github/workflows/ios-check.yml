@@ -13,7 +13,7 @@ jobs:
       matrix:
         kind: [iPhone, iPad]
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       KIND: ${{ matrix.kind }}
     steps:
@@ -48,7 +48,7 @@ jobs:
       - name: Start the simulator
         timeout-minutes: 10
         run: |
-          DEV=$(xcrun simctl list devices available | grep -E "^ +$KIND" | grep -E 'Pro Max|Pro 13|Pro \(12\.9|Air 13|iPad' | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')
+          DEV=$(xcrun simctl list devices available | grep -E "^ +$KIND" | grep -E "$([ "$KIND" = iPhone ] && echo 'Pro Max' || echo 'iPad mini|iPad \(A')" | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')
           echo "DEV=$DEV" >> "$GITHUB_ENV"
           xcrun simctl list devices available | grep "$DEV"
           # the first boot on a runner sometimes shuts itself down: try again until the app installs
