@@ -79,12 +79,13 @@
     const words = String(it.w || it.ex || '').toLowerCase().replace(/[^a-z' ]/g, '').trim();
     return BY_WORD[words] || BY_WORD[words.split(' ').pop()] || BY_WORD[String(it.ex || '').toLowerCase()] || BY_WORLD[it.wid] || 'wiggle';
   };
-  const vis = it => (it.art && BE.ART && BE.ART.act) ? BE.ART.act(it.art) : it.c
+  const vis = it => BE.Photos && BE.Photos.get(it.id) ? `<span class="pic photo" data-m="${motion(it)}" style="background-image:url(${BE.Photos.get(it.id)})"></span>`
+    : (it.art && BE.ART && BE.ART.act) ? BE.ART.act(it.art) : it.c
     ? `<span class="sw" style="background:${it.c}${it.c === '#ffffff' ? ';box-shadow:inset 0 0 0 4px #ddd' : ''}"></span>`
     : `<span class="pic" data-m="${motion(it)}">${it.e}</span>`;
   const posScene = (pos, e) => `<div class="ps ${pos}"><span class="pbox"></span><span class="pobj">${e || '🐱'}</span></div>`;
   function others(it, n) {
-    const pool = shuffle(BE.world(it.wid).items.filter(i => i.id !== it.id));
+    const pool = shuffle(BE.world(it.wid).items.filter(i => i.id !== it.id && (it.w === 'hello' || i.w !== 'hello')));   // a greeting is not a wrong "person"
     return shuffle([it].concat(pool.slice(0, Math.max(1, n - 1))));
   }
   function el(html, cls) { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; return d; }

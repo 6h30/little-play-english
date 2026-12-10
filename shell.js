@@ -4,7 +4,7 @@
   const { $, S, Snd, Voice, M, ACT, shuffle, pick } = BE;
   const menu = $('#menu'), stage = $('#stage'), gameEl = $('#game'), grid = $('#grid'), wrap = $('#gridwrap');
   const panel = $('#panel'), sheet = $('#sheet'), bye = $('#bye'), menuBack = $('#menuBack'), menuTitle = $('#menuTitle'), levelbar = $('#levelbar');
-  let curApi = null, playSec = 0, view = 'home', mapLevel = S.level, runId = 0;
+  let curApi = null, playSec = 0, view = 'home', mapLevel = S.level, runId = 0, curWorld = null;
   S.plang = S.plang || ((navigator.language || '').toLowerCase().startsWith('vi') ? 'vi' : 'en');
   const ART = BE.ART;
   S.pal = S.pal || 'sunset'; ART.setPalette(S.pal);
@@ -96,7 +96,8 @@
       menuTitle.textContent = tr(L.name, L.vi);
       BE.WORLDS.filter(w => w.level === mapLevel).forEach((w, wi) => {
         const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--c', ART.tint(wi)); b.dataset.w = w.id;
-        b.innerHTML = `<span class="ic">${w.art ? ART.act(w.art) : w.icon}</span><span class="lb">${tr(w.name, w.vi)}</span><span class="stars">${ART.stars(starsFor(w))}</span>`;
+        const face = w.id === 'family' && BE.Photos.get('family:mommy');
+        b.innerHTML = `<span class="ic">${face ? `<span class="ph-img" style="background-image:url(${face})"></span>` : w.art ? ART.act(w.art) : w.icon}</span><span class="lb">${tr(w.name, w.vi)}</span><span class="stars">${ART.stars(starsFor(w))}</span>`;
         onTap(b, () => startWorld(w));
         grid.appendChild(b);
       });
@@ -122,7 +123,7 @@
     gameEl.innerHTML = ''; gameEl.appendChild(ART.scene(level, true));
     const root = document.createElement('div'); root.className = 'run'; gameEl.appendChild(root);
     curApi = makeApi(root); runId++;
-    $('#tipBtn').classList.add('hidden'); setSteps(0, 0);
+    $('#tipBtn').classList.add('hidden'); $('#photoBtn').classList.add('hidden'); curWorld = null; setSteps(0, 0);
     return curApi;
   }
   function exitGame(silent) {
@@ -163,7 +164,7 @@
   async function startWorld(w) {
     Snd.unlock(); Snd.click();
     const api = openStage(w.level);
-    const my = runId;
+    const my = runId; curWorld = w; if (w.id === 'family') $('#photoBtn').classList.remove('hidden');
     const need = w.items.slice().sort((a, b) => BE.need(b.id) - BE.need(a.id));
     const n = w.kind === 'story' ? 1 : w.kind === 'position' ? 3 : 3;
     if (['actions', 'syllables', 'story', 'order'].includes(w.kind)) {
@@ -190,7 +191,7 @@
   async function startDaily() {
     Snd.unlock(); Snd.click();
     const p = BE.plan(), w = p.world;
-    const api = openStage(w.level); const my = runId;
+    const api = openStage(w.level); const my = runId; if (w.id === 'family') $('#photoBtn').classList.remove('hidden');
     const fresh = p.fresh.length ? p.fresh : w.items.slice().sort((a, b) => BE.need(b.id) - BE.need(a.id)).slice(0, 3);
     const rev = p.review;
     const steps = ['Hello', 'Learn', 'Practice', 'Move', 'Bonus', 'Bye'];
@@ -260,11 +261,16 @@
   });
   gate($('#gear'), 2000, () => askAdult(openPanel));
   gate($('#mbadge'), 2000, () => askAdult(openPanel));
+  gate($('#photoBtn'), 1200, () => askAdult(() => { openPanel(); setTimeout(() => $('#phHead').scrollIntoView(), 60); }));
   gate($('#byeResume'), 2000, () => askAdult(() => { playSec = 0; bye.classList.add('hidden'); }));
 
   /* ---------- Parent area ---------- */
   const seg = (key, vals) => `<div class="seg" data-key="${key}">${vals.map(([v, l]) => `<button data-v="${v}" class="${String(S[key]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  function openPanel() { renderPanel(); panel.classList.remove('hidden'); }
+  const family = () => BE.world('family').items.filter(i => i.w !== 'hello');
+  let photosChanged = false;
+  // redraw the parent area without jumping back to the top
+  const redrawPanel = () => { const y = sheet.scrollTop; renderPanel(); sheet.scrollTop = y; };
+  function openPanel() { renderPanel(); panel.classList.remove('hidden'); sheet.scrollTop = 0; }
   function renderPanel() {
     const t = M.totals();
     const miss = BE.openMissions().slice(-2).reverse();
@@ -278,6 +284,10 @@
         <div class="seg lang" data-key="plang"><button data-v="vi" class="${S.plang === 'vi' ? 'on' : ''}">VI</button><button data-v="en" class="${S.plang === 'en' ? 'on' : ''}">EN</button></div>
         <button id="panelClose" aria-label="Close">${ART.icon('close')}</button></header>
       <h3>${tr('Real-life missions', 'Nhiệm vụ ngoài đời')}</h3>${missHtml}
+      <h3 id="phHead">${tr('Family photos', 'Ảnh gia đình')}</h3>
+      <p class="note">${tr('Choose real photos so your child sees their own family in "My family". Photos stay on this device only and are never sent anywhere.', 'Chọn ảnh thật để bé thấy chính người nhà mình ở chủ đề "My family". Ảnh chỉ nằm trên máy này, không gửi đi đâu.')}</p>
+      <div class="ph-grid">${family().map(it => { const p = BE.Photos.get(it.id); return `<div class="ph-item"><label class="ph-pic">${p ? `<span class="ph-img" style="background-image:url(${p})"></span>` : `<span class="ph-emo">${it.e}</span>`}<input type="file" accept="image/*" data-photo="${it.id}"><span class="ph-plus">${p ? tr('Change', 'Đổi') : tr('Add photo', 'Chọn ảnh')}</span></label><b>${it.w}</b><small>${it.vi}</small>${p ? `<button class="ph-del" data-del="${it.id}">${tr('Remove', 'Bỏ ảnh')}</button>` : ''}</div>`; }).join('')}</div>
+      <p class="note" id="phMsg"></p>
       <h3>${tr('Progress', 'Tiến bộ')}</h3>
       <p class="note">${tr(`${t.heard} things heard · ${t.known} recognised · ${t.solid} remembered over time (of ${t.all}) · ${S.stickers} adventures`, `Đã nghe ${t.heard} · nhận ra ${t.known} · nhớ lâu ${t.solid} (trên tổng ${t.all}) · ${S.stickers} cuộc phiêu lưu`)}</p>${lv}
       <div class="row"><span>${tr('Level for today\'s adventure', 'Bậc cho cuộc phiêu lưu hôm nay')}</span>${seg('level', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']])}</div>
@@ -303,7 +313,8 @@
   }
   panel.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'panelClose') { panel.classList.add('hidden'); if (stage.classList.contains('hidden')) renderMenu(); return; }
+    if (b.id === 'panelClose') { panel.classList.add('hidden'); if (stage.classList.contains('hidden')) renderMenu(); else if (photosChanged && curWorld && curWorld.id === 'family') startWorld(curWorld); photosChanged = false; return; }
+    if (b.dataset.del) { BE.Photos.del(b.dataset.del); photosChanged = true; redrawPanel(); return; }
     if (b.id === 'offlineBtn') { downloadAll(b); return; }
     if (b.id === 'testVoice') { Snd.unlock(); Voice.say('Hello! Let us learn English together!'); return; }
     if (b.id === 'resetTimer') { playSec = 0; return; }
@@ -318,6 +329,12 @@
       if (key === 'pal') repaint();
       BE.save(); renderPanel();
     }
+  });
+  panel.addEventListener('change', e => {
+    const id = e.target.dataset && e.target.dataset.photo, file = id && e.target.files && e.target.files[0];
+    if (!file) return;
+    BE.Photos.add(id, file).then(() => { photosChanged = true; redrawPanel(); })
+      .catch(err => { $('#phMsg').textContent = err.message === 'full' ? tr('This device has no room left for more photos.', 'Máy không còn chỗ lưu thêm ảnh.') : tr('That file is not a picture.', 'Tệp này không phải ảnh.'); });
   });
   panel.addEventListener('input', e => { if (e.target.id === 'vol') { S.volume = e.target.value / 100; Snd.vol(S.volume); BE.save(); } });
   panel.addEventListener('change', e => { if (e.target.id === 'vol') { Snd.unlock(); Snd.ding(784); } });

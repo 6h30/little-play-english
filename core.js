@@ -15,6 +15,31 @@
   try { Object.assign(S, JSON.parse(localStorage.getItem('littletalk-v1') || '{}')); } catch (e) { }
   BE.save = () => { try { localStorage.setItem('littletalk-v1', JSON.stringify(S)); } catch (e) { } };
 
+  /* ---------- Family photos chosen by a parent: cropped small, kept only in this browser ---------- */
+  const PKEY = 'littletalk-photos';
+  let photos = {};
+  try { photos = JSON.parse(localStorage.getItem(PKEY) || '{}'); } catch (e) { }
+  const savePhotos = () => { try { localStorage.setItem(PKEY, JSON.stringify(photos)); return true; } catch (e) { return false; } };
+  BE.Photos = {
+    get: id => photos[id] || null,
+    del(id) { delete photos[id]; savePhotos(); },
+    // file -> square 360 px JPEG, taken from the upper middle (where a face usually is)
+    add(id, file) {
+      return new Promise((ok, no) => {
+        const url = URL.createObjectURL(file), im = new Image();
+        im.onload = () => {
+          const side = Math.min(im.naturalWidth, im.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 360;
+          c.getContext('2d').drawImage(im, (im.naturalWidth - side) / 2, (im.naturalHeight - side) * 0.3, side, side, 0, 0, 360, 360);
+          URL.revokeObjectURL(url);
+          const before = photos[id]; photos[id] = c.toDataURL('image/jpeg', 0.82);
+          if (savePhotos()) ok(); else { if (before) photos[id] = before; else delete photos[id]; no(new Error('full')); }
+        };
+        im.onerror = () => { URL.revokeObjectURL(url); no(new Error('not a picture')); };
+        im.src = url;
+      });
+    }
+  };
+
   /* ---------- Âm thanh: tự tổng hợp bằng WebAudio, không cần tệp ---------- */
   const Snd = BE.Snd = (function () {
     let ctx = null, master = null, noise = null;

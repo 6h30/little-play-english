@@ -15,6 +15,8 @@ This is an early trial version. It has not been tested with children yet. No ads
 - A parent area (hold the gear button for 2 seconds, then type a number written in words) with progress and real-life missions, in English and Vietnamese.
 - Light first visit: sounds and pictures are saved as they are first used. To play with no internet at all, use "Download everything" in the parent area. Add it to the home screen to use it like an app.
 
+- Parents can add real family photos for "My family"; photos stay in the browser on that device.
+
 ## Credits
 
 - Gecko mascot and action pictures: made with AI image generation (SpriteCook) for this app. Scenery and buttons: drawn in code. © 2026 Oriziro.

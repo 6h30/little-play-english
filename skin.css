@@ -488,3 +488,17 @@ body.speaking .bubi .bubi-body { animation: gecko-talk .42s ease-in-out infinite
 .q-scene .big-pic .act, .demo-card .act, .mv .actor.drawn .act { background: transparent; }
 .mv.with-act .actor.drawn { background: #fff; border-radius: 36px; padding: 8px; box-shadow: 0 8px 0 var(--soft); }
 .prompt .bubi { width: 62px; height: 62px; margin: -6px 0; }
+
+/* ---------- family photos ---------- */
+.pic.photo { display: block; width: 74%; aspect-ratio: 1; border-radius: 50%; background: center / cover no-repeat; border: 4px solid #fff; box-shadow: 0 4px 0 var(--soft); flex: none; }
+.demo-card .pic.photo { width: 60%; }
+#grid.map .card .ic .ph-img { width: 100%; height: 100%; border-radius: 50%; background: center / cover no-repeat; display: block; }
+#photoBtn { position: absolute; left: calc(var(--sl) + 10px); bottom: calc(var(--sb) + 10px); width: 56px; height: 56px; color: var(--accent-d); opacity: .92; z-index: 30; }
+.ph-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin: 8px 0; }
+.ph-item { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; background: #fff; border-radius: 18px; padding: 8px 4px; box-shadow: 0 2px 0 rgba(0,0,0,.08); }
+.ph-item b { font-size: 15px; } .ph-item small { opacity: .7; }
+.ph-pic { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.ph-pic input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.ph-pic .ph-img, .ph-pic .ph-emo { width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--faint) center / cover no-repeat; font-size: 44px; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--soft); }
+.ph-plus { font-size: 13px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 12px; padding: 3px 10px; }
+.ph-del { font-size: 12px; background: none; color: var(--accent-d); text-decoration: underline; padding: 4px; }
