@@ -22,6 +22,7 @@
     const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = PALETTES[key] === PALETTES.sunset ? '#fb973b' : '#118c8c';
   };
   ART.tint = i => pal.tints[i % pal.tints.length];
+  ART.pal = () => pal;
 
   /* ---------- Bubi, the talking bubble (the same face as the app icon). Moods: '', 'wave', 'cheer', 'sleep' ---------- */
   let uid = 0;

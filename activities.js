@@ -62,7 +62,7 @@
 `);
 
   /* ---------- small helpers ---------- */
-  const vis = it => it.c
+  const vis = it => (it.art && BE.ART && BE.ART.act) ? BE.ART.act(it.art) : it.c
     ? `<span class="sw" style="background:${it.c}${it.c === '#ffffff' ? ';box-shadow:inset 0 0 0 4px #ddd' : ''}"></span>`
     : `<span class="pic">${it.e}</span>`;
   const posScene = (pos, e) => `<div class="ps ${pos}"><span class="pbox"></span><span class="pobj">${e || '🐱'}</span></div>`;
@@ -91,6 +91,13 @@
       case 'words': {
         const prompt = it.q || (w.id === 'family' ? `Where is ${it.w}?` : isPl(it.w) ? `Where are the ${it.w}?` : `Where is the ${it.w}?`);
         return { prompt, say: prompt, opts: others(it, n).map(x => mk(x, x === it, { html: vis(x) + ((n <= 2 && w.level === 1) ? '' : '') })), after: it.s || `Yes! ${cap(it.w)}!` };
+      }
+      case 'verbs': {
+        const prompt = `Which one is ${it.ing}?`;
+        return { prompt, say: prompt, opts: others(it, n).map(x => mk(x, x === it)), after: `Yes! ${cap(it.w)}!` };
+      }
+      case 'routine': {
+        return { prompt: it.cmd, say: it.cmd, opts: others(it, n).map(x => mk(x, x === it)), after: `Yes! ${it.cmd}` };
       }
       case 'colors': {
         const prompt = `Find ${it.w}!`;
@@ -129,7 +136,7 @@
       }
       case 'talk': {
         const ans = shuffle([it.a].concat(it.d.slice(0, 2)));
-        return { prompt: it.q, say: it.q, scene: `<span class="big-pic">${it.e}</span><span class="sentence">${it.q}</span>`, wide: true,
+        return { prompt: it.q, say: it.q, scene: `<span class="big-pic">${it.art && BE.ART && BE.ART.act ? BE.ART.act(it.art) : it.e}</span><span class="sentence">${it.q}</span>`, wide: true,
           opts: ans.map((t, i) => ({ k: 't' + i, html: `${BE.ART ? BE.ART.icon('speaker') : ''}<span>${t}</span>`, say: t, ok: t === it.a })), after: it.a };
       }
     }
@@ -141,7 +148,8 @@
     opt = opt || {};
     return new Promise(done => {
       const root = api.root;
-      root.querySelectorAll('.q,.next-btn').forEach(e => e.remove());
+      // clear whatever the last activity left behind (move, clap, order, hello…), so nothing sits on top of the question
+      root.querySelectorAll('.q,.next-btn,.mv,.cl,.od,.hello-wrap').forEach(e => e.remove());
       const box = el('', 'q');
       const scene = q.scene ? el(q.scene, 'q-scene') : null;
       const opts = el('', 'q-opts' + (q.wide ? ' wide' : ''));
@@ -224,6 +232,7 @@
       case 'talk': return [it.q, it.a];
       case 'rhymes': return [it.w];
       case 'colors': return [[it.w + '.', `Say, ${it.w}.`][tap % 2]];
+      case 'verbs': return [[it.w + '.', `I am ${it.ing}.`, `Say, ${it.w}.`][tap % 3]];
       default: return [[it.w + '.', `Say, ${it.w}.`, `Here it is: ${it.w}.`][tap % 3]];
     }
   }
@@ -265,8 +274,10 @@
     BE.setTip && BE.setTip('move');
     for (const it of o.items) {
       const root = api.root; root.innerHTML = '';
-      const m = el(`<div class="actor">${it.e}</div><div class="cmd">${it.cmd}</div>`, 'mv'); root.appendChild(m);
-      BE.prompt(root, `Let's ${it.w}!`, { silent: true });
+      const drawn = it.art && BE.ART.act;
+      const m = el(`<div class="actor${drawn ? ' drawn' : ''}">${drawn ? BE.ART.act(it.art) : it.e}</div><div class="cmd">${it.cmd}</div>`, 'mv'); root.appendChild(m);
+      const routine = it.wid && BE.world(it.wid).kind === 'routine';
+      BE.prompt(root, routine ? it.cmd : `Let's ${it.w}!`, { silent: true });
       await new Promise(done => {
         const actor = m.querySelector('.actor');
         Voice.say(it.cmd); Snd.boing();
@@ -317,6 +328,50 @@
     }
   };
 
+
+  /* ---------- order: put the steps of a routine in the right order ---------- */
+  ACT.order = async function (api, o) {
+    BE.setTip && BE.setTip('order');
+    for (const it of o.items) {
+      const root = api.root; root.innerHTML = '';
+      const box = el(`<div class="od-slots">${it.steps.map((_, i) => `<div class="od-slot"><b>${i + 1}</b></div>`).join('')}</div><div class="od-cards"></div>`, 'od');
+      root.appendChild(box);
+      const slots = [...box.querySelectorAll('.od-slot')], cards = box.querySelector('.od-cards');
+      let order = shuffle(it.steps.map((_, i) => i)); if (order.every((v, i) => v === i)) order.reverse();
+      let at = 0, wrong = 0, misses = 0, busy = false;
+      BE.prompt(root, 'What do I do first?');
+      await new Promise(done => {
+        order.forEach(i => {
+          const st = it.steps[i], b = document.createElement('button');
+          b.className = 'od-card'; b.dataset.i = i; b.innerHTML = BE.ART.act(st.art); cards.appendChild(b);
+          b.addEventListener('click', () => {
+            if (busy || b.classList.contains('used')) return; Snd.unlock();
+            if (i !== at) {
+              wrong++; misses++; Snd.oops(); b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+              Voice.say(at === 0 ? 'What do I do first?' : 'What do I do next?');
+              if (misses >= 2) cards.querySelector(`[data-i="${at}"]`).classList.add('hint');
+              return;
+            }
+            busy = true; misses = 0; b.classList.add('used'); b.classList.remove('hint'); Snd.ding(700 + at * 90);
+            slots[at].innerHTML = BE.ART.act(st.art) + `<b>${at + 1}</b>`; slots[at].classList.add('full');
+            at++;
+            Voice.say(st.s);
+            api.timeout(() => {
+              busy = false;
+              if (at === it.steps.length) done(); else BE.prompt(root, 'What do I do next?', { silent: true });
+            }, Math.max(1400, st.s.length * 80 + 500));
+          });
+        });
+      });
+      cards.remove(); box.classList.add('done');
+      BE.prompt(root, it.w, { silent: true });
+      BE.win(root, innerWidth / 2, innerHeight / 2, { text: false });
+      for (let i = 0; i < it.steps.length; i++) { slots[i].classList.add('now'); await Voice.say(it.steps[i].s); await sleep(api, 250); slots[i].classList.remove('now'); }
+      M.heard(it.id); if (wrong) M.wrong(it.id); else M.right(it.id, true);
+      await new Promise(done => { const nb = el(BE.ART.icon('next'), 'next-btn'); root.appendChild(nb); nb.addEventListener('click', () => { Snd.whoosh(); done(); }); });
+    }
+  };
+
   /* ---------- story ---------- */
   ACT.story = async function (api, o) {
     BE.setTip && BE.setTip('story');
@@ -361,11 +416,15 @@
     find: { en: 'Ask again in your own voice: "Where is the …?" Cheer every try, even a wrong one.', vi: 'Hỏi lại bằng giọng của bố/mẹ: "Where is the …?". Khen mọi lần thử, kể cả khi bé chỉ sai.' },
     move: { en: 'Do the action together, big and silly. Then swap: let your child give YOU the command.', vi: 'Cùng bé làm động tác thật to, thật vui. Rồi đổi vai: để bé ra lệnh cho bố/mẹ.' },
     clap: { en: 'Clap the parts of other words you see (ba-na-na). Say the parts slowly.', vi: 'Thử vỗ tay theo các từ khác (ba-na-na). Đọc chậm từng phần.' },
+    order: { en: 'While doing the real routine, ask: "What do we do next?"', vi: 'Lúc làm việc thật (dậy, đi ngủ), hỏi bé "What do we do next?" và cùng trả lời.' },
     story: { en: 'After the page, ask "What do you see?" and let your child answer in any language.', vi: 'Sau mỗi trang, hỏi "What do you see?" và để bé trả lời bằng bất cứ ngôn ngữ nào bé muốn.' }
   };
   BE.missionText = function (it) {
     const w = BE.world(it.wid), vi = it.vi || '';
     switch (w.kind) {
+      case 'verbs': return { en: `Show me: ${it.w}!`, vi: `Cùng bé làm động tác "${vi}" và nói to "${it.w}".` };
+      case 'routine': return { en: it.cmd, vi: `Đến giờ ${vi} thật, nói câu này bằng tiếng Anh với bé.` };
+      case 'order': return { en: it.steps.map(x => x.s).join(' '), vi: 'Vừa làm vừa nói từng bước cùng bé.' };
       case 'words': return { en: w.id === 'family' ? `Where is ${it.w}?` : (isPl(it.w) ? `Where are the ${it.w}?` : `Where is the ${it.w}?`), vi: `Hỏi bé bằng tiếng Anh, bé chỉ vào "${vi}" thật (trong nhà, trên đường, trong sách).` };
       case 'colors': return { en: `Find something ${it.w}!`, vi: `Cùng bé tìm đồ vật màu ${vi} trong nhà.` };
       case 'actions': return { en: it.cmd, vi: `Cùng bé làm động tác "${vi}" và nói to.` };

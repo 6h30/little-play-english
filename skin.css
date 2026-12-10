@@ -267,3 +267,48 @@ html[data-pal="sunset"] #splash { background: linear-gradient(#f08a72, #fb973b 6
 .scene.calm .sprig-tl, .scene.calm .lm1, .scene.calm .lm2, .scene.calm .lm3 { display: none; }
 .scene.calm .sprig-bl, .scene.calm .sprig-br { width: clamp(80px, 20vmin, 160px); }
 .scene.calm .boards-l, .scene.calm .boards-r { width: clamp(46px, 13vmin, 100px); }
+
+/* ---------- drawings of actions ---------- */
+.act { display: block; overflow: visible; }
+.q-opts .opt .act, .card-m .act { width: 90%; height: auto; max-height: 74%; }
+.card-m .act + .lb, .opt .act + .lb { margin-top: 0; }
+.mv .actor.drawn { width: min(52vmin, 330px); animation: none; }
+.mv .actor.drawn.go { animation: none; }
+.mv .actor.drawn .act { width: 100%; height: auto; }
+.q-scene .big-pic .act { width: min(var(--sh, 160px), 62vw); height: auto; }
+.act .a-scrub { animation: a-scrub .45s ease-in-out infinite alternate; }
+.act .a-bob { animation: a-bob 1.8s ease-in-out infinite; }
+.act .a-shake { animation: a-bob .3s ease-in-out infinite; }
+.act .a-rise { animation: a-rise 2.2s ease-in-out infinite; }
+.act .a-swing { animation: bubi-wave .8s ease-in-out infinite; }
+.act .a-sway { animation: a-sway 1s ease-in-out infinite alternate; }
+.act .a-hop { animation: a-hop .9s ease-in-out infinite; }
+.act .a-flow { animation: a-flow .6s linear infinite; }
+@keyframes a-scrub { from { translate: -5px 0; } to { translate: 5px 0; } }
+@keyframes a-bob { 50% { translate: 0 -6px; } }
+@keyframes a-rise { 0% { translate: 0 6px; opacity: .2; } 50% { opacity: 1; } 100% { translate: 0 -14px; opacity: .2; } }
+@keyframes a-sway { from { rotate: -7deg; } to { rotate: 7deg; } }
+@keyframes a-hop { 0%, 100% { translate: 0 0; } 50% { translate: 0 -16px; } }
+@keyframes a-flow { to { stroke-dashoffset: -26; } }
+/* order game */
+.od { position: absolute; left: 8px; right: 8px; top: calc(var(--st) + 84px); bottom: calc(var(--sb) + 36px); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3vh; }
+.od-slots, .od-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; }
+.od-slot, .od-card { position: relative; width: min(22vw, 30vh, 190px); aspect-ratio: 10 / 9; border-radius: 22px; display: flex; align-items: center; justify-content: center; }
+.od-slot { border: 4px dashed #fff; background: rgba(255,255,255,.45); }
+.od-slot.full { border-style: solid; background: #fff; box-shadow: 0 6px 0 var(--soft); }
+.od-slot.now { box-shadow: 0 0 0 7px var(--warm); transform: scale(1.07); }
+.od-slot b { position: absolute; left: -4px; top: -8px; width: 30px; height: 30px; line-height: 30px; text-align: center; border-radius: 50%; background: var(--accent); color: #fff; font-size: 17px; }
+.od-card { background: #fff; border: 4px solid #fff; box-shadow: 0 7px 0 var(--soft); }
+.od-card.used { visibility: hidden; }
+.od-card.wrong { animation: shake .4s; }
+.od-card.hint { box-shadow: 0 7px 0 var(--soft), 0 0 0 7px var(--warm); }
+.od .act { width: 94%; height: auto; }
+.od.done .od-slot { width: min(22vw, 38vh, 230px); }
+@media (max-width: 560px) and (orientation: portrait) {
+  .od { top: calc(var(--st) + 160px); }
+  .od-slot, .od-card { width: 42vw; max-width: 22vh; }
+  .od-slot { width: 21vw; }
+  .od.done .od-slot { width: 42vw; max-width: 22vh; }
+}
+.mv .actor.drawn { width: min(330px, 42vh, 74vw); }
+@media (max-height: 520px) { .mv { gap: 1vh; top: calc(var(--st) + 74px); padding-bottom: 6px; } .mv .actor.drawn { width: min(210px, 40vh); } .mv .cmd { font-size: 22px; padding: 4px 18px; } .mv .done-btn { font-size: 20px; padding: 8px 24px; } }

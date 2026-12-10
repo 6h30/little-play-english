@@ -146,10 +146,12 @@
       case 'actions': return ACT.move(api, { items });
       case 'syllables': return ACT.clap(api, { items, demoFirst: true });
       case 'story': return ACT.story(api, { items });
+      case 'routine': return ACT.move(api, { items });
+      case 'order': return ACT.order(api, { items });
       default: return ACT.meet(api, { items });
     }
   }
-  const FIND_AFTER_LEARN = k => !['actions', 'syllables', 'story'].includes(k);
+  const FIND_AFTER_LEARN = k => !['actions', 'syllables', 'story', 'order'].includes(k);
 
   /* ---------- Free play in one world ---------- */
   async function startWorld(w) {
@@ -158,8 +160,8 @@
     const my = runId;
     const need = w.items.slice().sort((a, b) => BE.need(b.id) - BE.need(a.id));
     const n = w.kind === 'story' ? 1 : w.kind === 'position' ? 3 : 3;
-    if (w.kind === 'actions' || w.kind === 'syllables' || w.kind === 'story') {
-      while (my === runId) await learn(api, w, shuffle(w.items.slice()).slice(0, w.kind === 'story' ? 1 : 3));
+    if (['actions', 'syllables', 'story', 'order'].includes(w.kind)) {
+      while (my === runId) await learn(api, w, shuffle(w.items.slice()).slice(0, w.kind === 'story' || w.kind === 'order' ? 1 : 3));
       return;
     }
     await learn(api, w, need.slice(0, n));
@@ -190,10 +192,10 @@
     if (targets.length) { await ACT.find(api, { targets }); if (my !== runId) return; }
     next();
     // move break
-    const br = shuffle(BE.BREAKS.slice()).slice(0, 2).map(([wd, cmd, e]) => ({ w: wd, cmd, e }));
+    const br = shuffle(BE.BREAKS.slice()).slice(0, 2).map(([wd, cmd, e]) => ({ w: wd, cmd, e, art: BE.ART.ACTS.includes(wd) ? wd : null }));
     await ACT.move(api, { items: br, grade: false }); if (my !== runId) return; next();
     // bonus: something from another world the child already knows a little
-    const known = Object.values(BE.ITEMS).filter(i => i.wid !== w.id && M.box(i.id) >= 1 && !['story', 'actions', 'syllables'].includes(BE.world(i.wid).kind));
+    const known = Object.values(BE.ITEMS).filter(i => i.wid !== w.id && M.box(i.id) >= 1 && !['story', 'actions', 'syllables', 'order'].includes(BE.world(i.wid).kind));
     if (known.length) { await ACT.find(api, { targets: known.sort((a, b) => BE.need(b.id) - BE.need(a.id)).slice(0, 3) }); if (my !== runId) return; }
     next();
     await goodbye(api, fresh.concat(rev).slice(0, 3), p, my);

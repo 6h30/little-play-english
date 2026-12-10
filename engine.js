@@ -52,7 +52,7 @@
   BE.need = id => { const m = M.get(id); return (4 - m.b) * 2 + (M.due(id) ? 3 : 0) + Math.min(3, m.w) + Math.random(); };
 
   /* ---------- Planner: what happens in today's adventure ---------- */
-  const NEWCOUNT = { words: 3, colors: 3, actions: 3, frames: 2, count: 2, position: 1, syllables: 3, rhymes: 3, letters: 3, read: 3, talk: 2, story: 1 };
+  const NEWCOUNT = { words: 3, colors: 3, actions: 3, frames: 2, count: 2, position: 1, syllables: 3, rhymes: 3, letters: 3, read: 3, talk: 2, story: 1, verbs: 3, routine: 3, order: 1 };
   BE.plan = function () {
     let L = S.level, up = false;
     if (L < 5 && M.levelProgress(L) >= 0.8) { L++; S.level = L; BE.save(); up = true; }
@@ -66,7 +66,7 @@
     fresh = fresh.slice(0, n);
     // review: things already met that are due, from this level and earlier ones (up to 4)
     const rev = Object.keys(BE.ITEMS).map(id => BE.ITEMS[id])
-      .filter(i => M.due(i.id) && !fresh.includes(i) && BE.world(i.wid).kind !== 'story' && BE.world(i.wid).level <= L)
+      .filter(i => M.due(i.id) && !fresh.includes(i) && !['story', 'order'].includes(BE.world(i.wid).kind) && BE.world(i.wid).level <= L)
       .sort((a, b) => BE.need(b.id) - BE.need(a.id)).slice(0, 4);
     return { level: L, up, world: cur, fresh, review: rev };
   };
