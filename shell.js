@@ -57,9 +57,20 @@
       grid.innerHTML = logoHtml() + `<div class="home-mid"><div class="hero">${ART.bubi('wave')}</div><div class="home-btns"></div></div><div class="hstat">${ART.star(true)}<span>${tr(`${t.known} words known`, `Bé đã biết ${t.known} từ`)}</span></div>`;
       const btns = grid.querySelector('.home-btns');
       btns.appendChild(bigButton('start', 'play', tr("Today's adventure", 'Cuộc phiêu lưu hôm nay'), tr(`Level ${L.n} · ${L.name}`, `Bậc ${L.n} · ${L.vi}`), startDaily));
-      btns.appendChild(bigButton('play', 'map', tr('Explore', 'Khám phá'), tr(`${BE.WORLDS.length} worlds`, `${BE.WORLDS.length} thế giới`), () => { Voice.say('Play!'); view = 'map'; mapLevel = S.level; renderMenu(); }));
-      btns.appendChild(bigButton('album', 'book', tr('Sticker book', 'Sổ sticker'), `${got} / ${ART.STICKERS.length}`, () => { view = 'album'; renderMenu(); }));
+      const row = document.createElement('div'); row.className = 'home-row'; btns.appendChild(row);
+      row.appendChild(bigButton('tile games', 'smile', tr('Games', 'Trò chơi'), tr('with Bubi', 'cùng Bubi'), () => { Voice.say("Let's play!"); view = 'games'; renderMenu(); }));
+      row.appendChild(bigButton('tile play', 'map', tr('Explore', 'Khám phá'), tr(`${BE.WORLDS.length} worlds`, `${BE.WORLDS.length} chủ đề`), () => { Voice.say('Play!'); view = 'map'; mapLevel = S.level; renderMenu(); }));
+      row.appendChild(bigButton('tile album', 'book', tr('Stickers', 'Sticker'), `${got} / ${ART.STICKERS.length}`, () => { view = 'album'; renderMenu(); }));
       onTap(grid.querySelector('.hero'), () => { Snd.pop(2); Voice.say('Hello!'); });
+    } else if (view === 'games') {
+      menuScene('home');
+      menuTitle.textContent = tr('Games', 'Trò chơi');
+      BE.PLAY.LIST.forEach(g => {
+        const b = document.createElement('button'); b.className = 'pg-card'; b.dataset.g = g.id;
+        b.innerHTML = `<span class="pg-pic">${g.pic()}</span><span class="pg-name">${tr(g.name, g.vi)}</span>`;
+        onTap(b, () => startGame(g.id)); grid.appendChild(b);
+      });
+      ART.still(grid);
     } else if (view === 'album') {
       menuScene('home');
       menuTitle.textContent = tr('Sticker book', 'Sổ sticker');
@@ -167,6 +178,13 @@
     } });
   }
 
+  /* ---------- A play game, round after round until the child goes home ---------- */
+  async function startGame(id) {
+    Snd.unlock(); Snd.click();
+    const api = openStage(S.level); const my = runId;
+    while (my === runId) await ACT[id](api);
+  }
+
   /* ---------- Today's adventure ---------- */
   async function startDaily() {
     Snd.unlock(); Snd.click();
@@ -188,9 +206,9 @@
     // move break
     const br = shuffle(BE.BREAKS.slice()).slice(0, 2).map(([wd, cmd, e]) => ({ w: wd, cmd, e, art: BE.ART.ACTS.includes(wd) ? wd : null }));
     await ACT.move(api, { items: br, grade: false }); if (my !== runId) return; next();
-    // bonus: something from another world the child already knows a little
-    const known = Object.values(BE.ITEMS).filter(i => i.wid !== w.id && M.box(i.id) >= 1 && !['story', 'actions', 'syllables', 'order'].includes(BE.world(i.wid).kind));
-    if (known.length) { await ACT.find(api, { targets: known.sort((a, b) => BE.need(b.id) - BE.need(a.id)).slice(0, 3) }); if (my !== runId) return; }
+    // bonus: the child chooses which game to play
+    const game = await ACT.choose(api); if (my !== runId) return;
+    await ACT[game](api, { rounds: game === 'bubbles' ? 5 : game === 'peek' ? 2 : 3 }); if (my !== runId) return;
     next();
     await goodbye(api, fresh.concat(rev).slice(0, 3), p, my);
   }

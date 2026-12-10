@@ -134,6 +134,7 @@
     play: '<path d="M7 4.5l13 7.5-13 7.500z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>',
     map: '<path d="M3.500 6.5L9 4l6 2.5L20.5 4v13.500L15 20l-6-2.500L3.500 20z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="2.2"/>',
     book: '<path d="M4 4.500c3-1.300 5.800-1 8 .800 2.200-1.800 5-2.100 8-.800V19c-3-1.200-5.800-.900-8 .800-2.200-1.7-5-2-8-.800z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 5.500v14" stroke="currentColor" stroke-width="2.2"/>',
+    smile: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8.8" cy="10" r="1.5" fill="currentColor"/><circle cx="15.2" cy="10" r="1.5" fill="currentColor"/><path d="M8 14.5q4 4 8 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
     close: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>'
   };
   ART.icon = n => `<svg class="ic-svg ic-${n}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
