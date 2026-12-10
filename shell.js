@@ -293,7 +293,7 @@
       <div class="row"><span>${tr('Level for today\'s adventure', 'Bậc cho cuộc phiêu lưu hôm nay')}</span>${seg('level', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']])}</div>
       <p class="note">${tr('The level moves up by itself when 80% of its things are recognised. You can also set it by hand.', 'Bậc tự tăng khi bé nhận ra 80% nội dung của bậc đó. Bạn cũng có thể chỉnh tay.')}</p>
       <h3>${tr('Settings', 'Cài đặt')}</h3>
-      ${'caches' in window ? `<div class="row"><button id="offlineBtn" class="btn">⬇ ${tr('Download everything to play without internet (14 MB)', 'Tải sẵn để chơi không cần mạng (14 MB)')}</button></div>` : ''}
+      ${'caches' in window ? `<div class="row"><button id="offlineBtn" class="btn">⬇ ${tr('Download everything to play without internet (16 MB)', 'Tải sẵn để chơi không cần mạng (16 MB)')}</button></div>` : ''}
       <div class="row"><span>${tr('Colours', 'Bộ màu')}</span>${seg('pal', Object.keys(ART.PALETTES).map(k => [k, tr(ART.PALETTES[k].name, ART.PALETTES[k].vi)]))}</div>
       <div class="row"><span>${tr('Volume', 'Âm lượng')}</span><input id="vol" type="range" min="0" max="100" value="${Math.round(S.volume * 100)}"></div>
       <div class="row"><span>${tr('Voice', 'Giọng đọc')}</span>${seg('voice', [[true, tr('On', 'Bật')], [false, tr('Off', 'Tắt')]])}</div>
@@ -308,7 +308,7 @@
         <li><b>${tr('Short sessions.', 'Phiên ngắn.')}</b> ${tr('The WHO advises no more than 1 hour of screen time a day at ages 2 to 4. The play timer defaults to 10 minutes.', 'WHO khuyên không quá 1 giờ màn hình mỗi ngày với bé 2–4 tuổi. Hẹn giờ mặc định là 10 phút.')}</li>
       </ul></details>
       <details><summary>${tr('Credits and honest limits', 'Ghi công và giới hạn')}</summary>
-        <p class="note">${tr('Pictures: Fluent Emoji (3D) by Microsoft, MIT License (github.com/microsoft/fluentui-emoji). Voice: computer-generated with Kokoro-82M (Apache-2.0), voice "af_heart"; letter sounds are approximate. This is a trial version and has not been tested with children yet. Progress is saved only in this browser and is never sent anywhere. Gecko pictures were made with AI image generation for this app. © 2026 Oriziro.', 'Hình: Fluent Emoji (3D) của Microsoft, giấy phép MIT (github.com/microsoft/fluentui-emoji). Giọng đọc: do máy tạo bằng Kokoro-82M (Apache-2.0), giọng "af_heart"; âm của chữ cái chỉ gần đúng. Đây là bản thử, chưa thử với bé thật. Tiến bộ chỉ lưu trong trình duyệt này, không gửi đi đâu. Hình tắc kè được tạo bằng AI riêng cho app này. © 2026 Oriziro.')}</p></details>
+        <p class="note">${tr('Pictures: Fluent Emoji (3D) by Microsoft, MIT License (github.com/microsoft/fluentui-emoji). Voice: computer-generated with Kokoro-82M (Apache-2.0), voice "af_heart"; letter sounds are approximate. This is a trial version and has not been tested with children yet. Progress is saved only in this browser and is never sent anywhere. The gecko was drawn for this app, with AI assistance. © 2026 Oriziro.', 'Hình: Fluent Emoji (3D) của Microsoft, giấy phép MIT (github.com/microsoft/fluentui-emoji). Giọng đọc: do máy tạo bằng Kokoro-82M (Apache-2.0), giọng "af_heart"; âm của chữ cái chỉ gần đúng. Đây là bản thử, chưa thử với bé thật. Tiến bộ chỉ lưu trong trình duyệt này, không gửi đi đâu. Tắc kè được vẽ riêng cho app này, có AI hỗ trợ. © 2026 Oriziro.')}</p></details>
       <div class="row"><span>${tr('Progress', 'Tiến bộ')}</span><button id="resetProg" class="btn">↺ ${tr('Start over', 'Làm lại từ đầu')}</button></div>`;
   }
   panel.addEventListener('click', e => {
@@ -348,7 +348,7 @@
     btn.disabled = true;
     try {
       const [v, p] = await Promise.all(['voice/index.json', 'img/index.json'].map(u => fetch(u).then(r => r.json())));
-      const list = [...new Set(Object.values(v))].map(f => 'voice/' + f + '.mp3').concat([...new Set(Object.values(p))].map(f => 'img/' + f));
+      const list = [...new Set(Object.values(v))].map(f => 'voice/' + f + '.mp3').concat([...new Set(Object.values(p))].map(f => 'img/' + f), Object.keys(BE.GECKO).map(k => 'img/tk_' + k + '.webp'));
       let done = 0, failed = 0;
       const worker = async () => {
         while (list.length) {

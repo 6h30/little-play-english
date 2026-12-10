@@ -477,7 +477,7 @@ html[data-pal="sunset"] #splash { background: linear-gradient(#f08a72, #fb973b 6
 .own-pic { width: 1em; height: 1em; vertical-align: -.1em; display: inline-block; }
 #grid.map .card .ic .act { width: 112%; height: auto; }
 
-/* ---------- the gecko pictures ---------- */
+/* ---------- the gecko pictures (frame by frame, see acts.js) ---------- */
 .bubi .bubi-body, .bubi.sleep .bubi-body, .bubi.wave .bubi-body { animation: gecko-idle 2.8s ease-in-out infinite; transform-origin: 100px 192px; }
 .bubi.cheer .bubi-body { animation: bubi-jump .75s ease-in-out infinite; }
 body.speaking .bubi .bubi-body { animation: gecko-talk .42s ease-in-out infinite alternate; }

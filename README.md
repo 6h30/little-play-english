@@ -19,6 +19,6 @@ This is an early trial version. It has not been tested with children yet. No ads
 
 ## Credits
 
-- Gecko mascot and action pictures: made with AI image generation (SpriteCook) for this app. Scenery and buttons: drawn in code. © 2026 Oriziro.
+- Gecko mascot, its animations, scenery and buttons: drawn in code for this app, with AI assistance. © 2026 Oriziro.
 - Pictures: [Fluent Emoji (3D)](https://github.com/microsoft/fluentui-emoji) by Microsoft, MIT License.
 - Voice: computer-generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), voice `af_heart`.
