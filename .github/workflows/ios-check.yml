@@ -7,7 +7,15 @@ on:
 
 jobs:
   check:
+    # one machine per device: a simulator that hangs one machine does not lose the other's screenshots
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [iPhone, iPad]
     runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      KIND: ${{ matrix.kind }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,32 +45,45 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build
 
-      - name: Open it on an iPhone and an iPad simulator, in English and in Vietnamese
-        timeout-minutes: 35
+      - name: Start the simulator
+        timeout-minutes: 10
         run: |
-          mkdir -p "$RUNNER_TEMP/shots"
-          for KIND in iPhone iPad; do
-            DEV=$(xcrun simctl list devices available | grep -E "^ +$KIND" | grep -E 'Pro Max|Pro 13|Pro \(12\.9|Air 13|iPad' | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')
-            # the first boot on a runner sometimes shuts itself down: try again until the app installs
-            for TRY in 1 2 3; do
-              xcrun simctl boot "$DEV" || true
-              xcrun simctl bootstatus "$DEV" -b || true
-              sleep 30
-              xcrun simctl install "$DEV" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" && break
-              [ "$TRY" = 3 ] && exit 1
-              xcrun simctl shutdown "$DEV" || true
-            done
-            for L in en vi; do
-              PID=$(xcrun simctl launch --terminate-running-process "$DEV" app.littleplay.english -AppleLanguages "($L)" -AppleLocale "${L}_US" | awk '{print $2}')
-              sleep 40
-              xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/shots/$KIND-$L.png"
-              ps -p "$PID" >/dev/null || { echo "The app closed by itself on $KIND ($L)"; exit 1; }
-            done
+          DEV=$(xcrun simctl list devices available | grep -E "^ +$KIND" | grep -E 'Pro Max|Pro 13|Pro \(12\.9|Air 13|iPad' | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')
+          echo "DEV=$DEV" >> "$GITHUB_ENV"
+          xcrun simctl list devices available | grep "$DEV"
+          # the first boot on a runner sometimes shuts itself down: try again until the app installs
+          for TRY in 1 2 3; do
+            xcrun simctl boot "$DEV" || true
+            xcrun simctl bootstatus "$DEV" -b || true
+            sleep 30
+            xcrun simctl install "$DEV" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" && break
+            [ "$TRY" = 3 ] && exit 1
             xcrun simctl shutdown "$DEV" || true
           done
 
+      - name: Open it in English
+        timeout-minutes: 5
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          PID=$(xcrun simctl launch "$DEV" app.littleplay.english -AppleLanguages "(en)" -AppleLocale en_US | awk '{print $2}')
+          sleep 25
+          xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/shots/$KIND-en.png"
+          ps -o pcpu,rss,command -r -ax | head -6 | cut -c1-200
+          ps -p "$PID" >/dev/null || { echo "The app closed by itself (en)"; exit 1; }
+          xcrun simctl terminate "$DEV" app.littleplay.english
+
+      - name: Open it in Vietnamese
+        timeout-minutes: 5
+        run: |
+          PID=$(xcrun simctl launch "$DEV" app.littleplay.english -AppleLanguages "(vi)" -AppleLocale vi_US | awk '{print $2}')
+          sleep 25
+          xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/shots/$KIND-vi.png"
+          ps -p "$PID" >/dev/null || { echo "The app closed by itself (vi)"; exit 1; }
+          xcrun simctl terminate "$DEV" app.littleplay.english
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: little-play-english-ios-simulator
+          name: little-play-english-ios-${{ matrix.kind }}
           path: ${{ runner.temp }}/shots/*.png
           if-no-files-found: error
