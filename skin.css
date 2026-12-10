@@ -474,3 +474,5 @@ html[data-pal="sunset"] #splash { background: linear-gradient(#f08a72, #fb973b 6
 .pk-mini .pic { top: 2%; }
 .care-bubi.cold { animation: m-shiver .22s linear infinite; }
 @media (orientation: landscape) and (max-height: 520px) { .care-opts .opt .pic { font-size: min(11vw, 22vh); } }
+.own-pic { width: 1em; height: 1em; vertical-align: -.1em; display: inline-block; }
+#grid.map .card .ic .act { width: 112%; height: auto; }

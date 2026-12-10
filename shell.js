@@ -32,7 +32,7 @@
   /* ---------- Home, map of worlds and the sticker book ---------- */
   const spell = w => [...w].map(c => c === ' ' ? ' ' : `<span>${c}</span>`).join('');
   const logoHtml = () => `<div class="logo" aria-label="Little Play English"><span class="l1" style="-webkit-text-stroke:0;color:inherit">${spell('Little Play')}</span><span class="l2" style="-webkit-text-stroke:0">${spell('English')}</span></div>`;
-  const NAMES = ['lion', 'elephant', 'giraffe', 'monkey', 'rabbit', 'bear', 'frog', 'butterfly', 'bee', 'turtle', 'fish', 'duck', 'rocket', 'train', 'helicopter', 'boat', 'strawberry', 'watermelon', 'balloon', 'cake', 'teddy bear', 'kite', 'flower', 'trophy'];
+  const NAMES = ['lion', 'elephant', 'giraffe', 'monkey', 'rabbit', 'bear', 'frog', 'butterfly', 'bee', 'turtle', 'fish', 'duck', 'rocket', 'train', 'helicopter', 'boat', 'strawberry', 'watermelon', 'balloon', 'cake', 'teddy bear', 'kite', 'flower', 'bus'];
   let sceneKey = null;
   function menuScene(key) {
     if (key === sceneKey) return; sceneKey = key;
@@ -96,10 +96,11 @@
       menuTitle.textContent = tr(L.name, L.vi);
       BE.WORLDS.filter(w => w.level === mapLevel).forEach((w, wi) => {
         const b = document.createElement('button'); b.className = 'card'; b.style.setProperty('--c', ART.tint(wi)); b.dataset.w = w.id;
-        b.innerHTML = `<span class="ic">${w.icon}</span><span class="lb">${tr(w.name, w.vi)}</span><span class="stars">${ART.stars(starsFor(w))}</span>`;
+        b.innerHTML = `<span class="ic">${w.art ? ART.act(w.art) : w.icon}</span><span class="lb">${tr(w.name, w.vi)}</span><span class="stars">${ART.stars(starsFor(w))}</span>`;
         onTap(b, () => startWorld(w));
         grid.appendChild(b);
       });
+      ART.still(grid);
     }
     layoutMenu();
   }

@@ -21,6 +21,9 @@
 
   /* ---------- 1. care for Bubi ---------- */
   const thing = (w, e) => ({ w, e });
+  // there is no 3D picture of a bathtub in the set, so it is drawn here
+  const TUB = '<svg class="own-pic" viewBox="0 0 100 90" aria-hidden="true"><g fill="#eafaff" stroke="#74c7e8" stroke-width="3"><circle cx="34" cy="26" r="11"/><circle cx="52" cy="16" r="8"/><circle cx="66" cy="28" r="10"/></g><path d="M10 42h80v6q-3 22-22 25H32q-19-3-22-25z" fill="#fff" stroke="#e84e5e" stroke-width="4" stroke-linejoin="round"/><path d="M6 42h88" stroke="#e84e5e" stroke-width="7" stroke-linecap="round"/><path d="M30 74l-5 9M70 74l5 9" stroke="#e84e5e" stroke-width="5" stroke-linecap="round"/></svg>';
+  const pic = c => c.w === 'bath' ? TUB : c.e;
   const NEEDS = BE.NEEDS = [
     { say: 'I am hungry.', thanks: 'Yummy! Thank you!', act: 'breakfast', face: 'o', things: [thing('apple', '🍎'), thing('banana', '🍌'), thing('bread', '🍞')] },
     { say: 'I am thirsty.', thanks: 'Mmm! Thank you!', act: 'drink', face: 'o', things: [thing('milk', '🥛'), thing('water', '💧')] },
@@ -45,7 +48,7 @@
       const others = shuffle(NEEDS.filter(x => x !== need).map(x => pick(x.things)));
       const n = level() <= 1 || wrongRun >= 2 ? 2 : 3;
       const choices = shuffle([good].concat(others.slice(0, n - 1)));
-      const box = el(`<div class="care-bubi">${BE.ART.bubi(need.face === 'shut' ? 'sleep' : '', 'care-' + need.face)}<div class="care-think"><span class="pic">${good.e}</span><b>?</b></div></div><div class="care-opts"></div>`, 'care');
+      const box = el(`<div class="care-bubi">${BE.ART.bubi(need.face === 'shut' ? 'sleep' : '', 'care-' + need.face)}<div class="care-think"><span class="pic">${pic(good)}</span><b>?</b></div></div><div class="care-opts"></div>`, 'care');
       if (need.say === 'I am cold.') box.querySelector('.care-bubi').classList.add('cold');
       root.appendChild(box);
       const stage = box.querySelector('.care-bubi'), think = box.querySelector('.care-think'), opts = box.querySelector('.care-opts');
@@ -55,7 +58,7 @@
       await new Promise(done => {
         let misses = 0, over = false;
         choices.forEach(c => {
-          const b = el(`<span class="pic">${c.e}</span><span class="lb">${c.w}</span>`, 'opt has-lb', 'button'); opts.appendChild(b);
+          const b = el(`<span class="pic">${pic(c)}</span><span class="lb">${c.w}</span>`, 'opt has-lb', 'button'); opts.appendChild(b);
           BE.tap(b, () => {
             if (over) return; Snd.unlock();
             if (c !== good) {
@@ -68,7 +71,7 @@
             over = true; if (!misses) wrongRun = 0;
             // the thing flies to Bubi, then Bubi uses it
             const from = b.getBoundingClientRect(), to = stage.getBoundingClientRect();
-            const fly = el(c.e, 'care-fly'); fly.style.left = from.left + from.width / 2 + 'px'; fly.style.top = from.top + from.height / 2 + 'px'; document.body.appendChild(fly);
+            const fly = el(pic(c), 'care-fly'); fly.style.left = from.left + from.width / 2 + 'px'; fly.style.top = from.top + from.height / 2 + 'px'; document.body.appendChild(fly);
             requestAnimationFrame(() => { fly.style.transform = `translate(-50%,-50%) translate(${to.left + to.width / 2 - from.left - from.width / 2}px, ${to.top + to.height / 2 - from.top - from.height / 2}px) scale(.4)`; });
             b.classList.add('right'); Snd.pop(3);
             api.timeout(() => {

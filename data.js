@@ -29,7 +29,7 @@
     items: W('food', 'milk|sữa|🥛;water|nước|💧;apple|táo|🍎;banana|chuối|🍌;bread|bánh mì|🍞;egg|trứng|🥚;cookie|bánh quy|🍪;cheese|phô mai|🧀') });
   add({ id: 'things', level: 1, kind: 'words', name: 'My things', vi: 'Đồ của bé', icon: '🧸', color: '#d7e8ff',
     items: W('things', 'ball|quả bóng|⚽;car|xe hơi|🚗;book|sách|📖;sock|tất|🧦;spoon|muỗng|🥄;cup|ly|🥤;teddy bear|gấu bông|🧸;bed|giường|🛏️') });
-  add({ id: 'family', level: 1, kind: 'words', name: 'My family', vi: 'Gia đình', icon: '👪', color: '#e9d8ff',
+  add({ id: 'family', level: 1, kind: 'words', name: 'My family', vi: 'Gia đình', icon: '👩', color: '#e9d8ff',
     items: W('family', 'mommy|mẹ|👩;daddy|bố|👨;baby|em bé|👶;grandma|bà|👵;grandpa|ông|👴;brother|anh/em trai|👦;sister|chị/em gái|👧;hello|xin chào|👋', it => it.w === 'hello' ? { q: 'Find the one that says hello!', s: 'Hello! Hello!' } : null) });
 
   /* ---------------- Level 2 ---------------- */
@@ -108,24 +108,24 @@
   /* ---------------- My day: verbs and daily routines, at every level (drawings: acts.js) ---------------- */
   // key (drawing), word, -ing form, command, "I ..." sentence, Vietnamese verb
   const act = (world, art, extra) => Object.assign({ id: world + ':' + art, world, art, e: '🧒' }, extra);
-  add({ id: 'day1', level: 1, first: true, kind: 'verbs', name: 'I can do it', vi: 'Bé làm được', icon: '🪥', color: '#ffd9c4',
+  add({ id: 'day1', level: 1, first: true, kind: 'verbs', name: 'I can do it', vi: 'Bé làm được', icon: '😀', art: 'wake', color: '#ffd9c4',
     items: [['wake', 'wake up', 'waking up', 'thức dậy'], ['breakfast', 'eat', 'eating', 'ăn'], ['drink', 'drink', 'drinking', 'uống'], ['bed', 'sleep', 'sleeping', 'ngủ'], ['hands', 'wash', 'washing', 'rửa'], ['play', 'play', 'playing', 'chơi'], ['read', 'read', 'reading', 'đọc'], ['hug', 'hug', 'hugging', 'ôm']]
       .map(([a, w, ing, vi]) => act('day1', a, { w, ing, vi })) });
-  add({ id: 'day2', level: 2, first: true, kind: 'routine', name: 'My daily jobs', vi: 'Việc hằng ngày', icon: '🧼', color: '#cfeee6',
+  add({ id: 'day2', level: 2, first: true, kind: 'routine', name: 'My daily jobs', vi: 'Việc hằng ngày', icon: '😀', art: 'brush', color: '#cfeee6',
     items: [['wake', 'wake up', 'Wake up!', 'thức dậy'], ['brush', 'brush teeth', 'Brush your teeth!', 'đánh răng'], ['hands', 'wash hands', 'Wash your hands!', 'rửa tay'], ['dress', 'get dressed', 'Get dressed!', 'mặc quần áo'], ['shoes', 'put on shoes', 'Put on your shoes!', 'đi giày'],
       ['breakfast', 'eat breakfast', 'Eat your breakfast!', 'ăn sáng'], ['drink', 'drink milk', 'Drink your milk!', 'uống sữa'], ['cleanup', 'clean up', 'Clean up your toys!', 'dọn đồ chơi'], ['bath', 'take a bath', 'Take a bath!', 'tắm'], ['bed', 'go to bed', 'Go to bed!', 'đi ngủ']]
       .map(([a, w, cmd, vi]) => act('day2', a, { w, cmd, vi })) });
-  add({ id: 'day3', level: 3, first: true, kind: 'frames', name: 'What I do', vi: 'Con làm gì', icon: '🙋', color: '#ffe3b8', tip: 'I ___.',
+  add({ id: 'day3', level: 3, first: true, kind: 'frames', name: 'What I do', vi: 'Con làm gì', icon: '😀', art: 'read', color: '#ffe3b8', tip: 'I ___.',
     items: [['face', 'wash my face', 'I wash my face.', 'Con rửa mặt.'], ['brush', 'brush my teeth', 'I brush my teeth.', 'Con đánh răng.'], ['pajamas', 'put on pajamas', 'I put on my pajamas.', 'Con mặc đồ ngủ.'], ['school', 'go to school', 'I go to school.', 'Con đi học.'], ['read', 'read a book', 'I read a book.', 'Con đọc sách.'], ['draw', 'draw', 'I draw a picture.', 'Con vẽ tranh.'],
       ['sing', 'sing', 'I sing a song.', 'Con hát một bài.'], ['play', 'play ball', 'I play with a ball.', 'Con chơi bóng.'], ['run', 'run', 'I run fast.', 'Con chạy nhanh.'], ['jump', 'jump', 'I jump high.', 'Con nhảy cao.'], ['hug', 'hug my teddy', 'I hug my teddy.', 'Con ôm gấu bông.'], ['cleanup', 'clean up', 'I clean up my toys.', 'Con dọn đồ chơi.']]
       .map(([a, w, s, vi]) => act('day3', a, { w, s, vi })) });
   const STEP = { wake: ['I wake up', 'Con thức dậy'], brush: ['I brush my teeth', 'Con đánh răng'], breakfast: ['I eat breakfast', 'Con ăn sáng'], school: ['I go to school', 'Con đi học'], hands: ['I wash my hands', 'Con rửa tay'], drink: ['I drink my milk', 'Con uống sữa'], cleanup: ['I clean up', 'Con dọn dẹp'], bed: ['I go to bed', 'Con đi ngủ'], bath: ['I take a bath', 'Con tắm'], pajamas: ['I put on my pajamas', 'Con mặc đồ ngủ'], read: ['I read a book', 'Con đọc sách'], dress: ['I get dressed', 'Con mặc quần áo'] };
   const LEAD = ['First', 'Next', 'Then', 'Last'];
-  add({ id: 'order', level: 4, first: true, kind: 'order', name: 'What comes next?', vi: 'Việc gì tiếp theo', icon: '🔁', color: '#bfe0d6',
+  add({ id: 'order', level: 4, first: true, kind: 'order', name: 'What comes next?', vi: 'Việc gì tiếp theo', icon: '😀', art: 'breakfast', color: '#bfe0d6',
     items: [['morning', 'My morning', 'Buổi sáng của con', ['wake', 'brush', 'breakfast', 'school']], ['bedtime', 'My bedtime', 'Giờ đi ngủ', ['bath', 'pajamas', 'read', 'bed']], ['lunch', 'My lunch time', 'Giờ ăn trưa', ['hands', 'breakfast', 'cleanup', 'bed']]]
       .map(([k, w, vi, seq]) => ({ id: 'order:' + k, world: 'order', w, vi, e: '🔁', art: seq[0], steps: seq.map((a, i) => { const t = (k === 'lunch' && a === 'breakfast') ? ['I eat lunch', 'Con ăn trưa'] : (k === 'lunch' && a === 'bed') ? ['I take a nap', 'Con ngủ trưa'] : STEP[a]; return { art: a, s: `${LEAD[i]}, ${t[0]}.`, vi: t[1] }; }) })) });
   const DOING = [['breakfast', 'eating'], ['bed', 'sleeping'], ['read', 'reading'], ['brush', 'brushing my teeth'], ['draw', 'drawing'], ['sing', 'singing'], ['run', 'running'], ['bath', 'taking a bath']];
-  add({ id: 'doing', level: 5, first: true, kind: 'talk', name: 'What are you doing?', vi: 'Con đang làm gì?', icon: '❓', color: '#ffc4b2',
+  add({ id: 'doing', level: 5, first: true, kind: 'talk', name: 'What are you doing?', vi: 'Con đang làm gì?', icon: '😀', art: 'draw', color: '#ffc4b2',
     items: DOING.map(([a, ing], i) => act('doing', a, { w: ing, q: 'What are you doing?', a: `I am ${ing}.`, d: [`I am ${DOING[(i + 3) % 8][1]}.`, `I am ${DOING[(i + 5) % 8][1]}.`], vi: 'Con đang làm gì? → Con đang ' + ({ breakfast: 'ăn', bed: 'ngủ', read: 'đọc', brush: 'đánh răng', draw: 'vẽ', sing: 'hát', run: 'chạy', bath: 'tắm' })[a] + '.' })) });
 
   // the "My day" worlds come first in their level, so the daily adventure reaches the verbs early

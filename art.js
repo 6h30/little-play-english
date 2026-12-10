@@ -144,7 +144,7 @@
   ART.stars = n => [0, 1, 2].map(i => ART.star(i < n)).join('');
 
   /* ---------- Rewards for the sticker book (pictures come from the 3D emoji set) ---------- */
-  ART.STICKERS = ['🦁', '🐘', '🦒', '🐵', '🐰', '🐻', '🐸', '🦋', '🐝', '🐢', '🐟', '🦆', '🚀', '🚂', '🚁', '⛵', '🍓', '🍉', '🎈', '🎂', '🧸', '🪁', '🌻', '🏆'];
+  ART.STICKERS = ['🦁', '🐘', '🦒', '🐵', '🐰', '🐻', '🐸', '🦋', '🐝', '🐢', '🐟', '🦆', '🚀', '🚂', '🚁', '⛵', '🍓', '🍉', '🎈', '🎂', '🧸', '🪁', '🌻', '🚌'];
 
   /* ---------- Put the drawings on the fixed buttons of the page ---------- */
   ART.dressButtons = function () {

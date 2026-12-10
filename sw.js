@@ -1,7 +1,7 @@
 // Little Play English offline support.
 // Only the small app files are fetched up front. Voice clips and pictures (about 14 MB in all) are saved
 // one by one as the child meets them, so the first visit stays light. A parent can download them all from the parent area.
-const CACHE = 'little-talk-v11';          // app files: bump on every release
+const CACHE = 'little-talk-v12';          // app files: bump on every release
 const MEDIA = 'little-talk-media-1';     // voice and pictures: kept across releases; bump only if clips are re-made
 const FILES = ['./', 'index.html', 'style.css', 'core.js', 'data.js', 'engine.js', 'activities.js', 'art.js', 'acts.js', 'games.js', 'skin.css', 'shell.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'img/index.json', 'voice/index.json'];
 
