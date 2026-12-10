@@ -62,9 +62,26 @@
 `);
 
   /* ---------- small helpers ---------- */
+  // a movement that shows what the word means: a plane flies, "big" grows, "sad" droops
+  const BY_WORD = {
+    bird: 'fly', bee: 'fly', butterfly: 'fly', bat: 'fly', plane: 'fly', helicopter: 'fly', balloon: 'fly', kite: 'fly',
+    fish: 'swim', duck: 'swim', boat: 'rock', frog: 'jump', rabbit: 'jump', ball: 'jump', jump: 'jump',
+    car: 'drive', bus: 'drive', train: 'drive', truck: 'drive', 'fire truck': 'drive', bike: 'drive', van: 'drive', cars: 'drive',
+    milk: 'tip', water: 'tip', juice: 'tip', cup: 'tip',
+    big: 'grow', small: 'shrink', fast: 'zoom', slow: 'crawl', hot: 'heat', cold: 'shiver',
+    happy: 'jump', sad: 'droop', angry: 'shiver', scared: 'shiver', sleepy: 'breathe', surprised: 'popout',
+    sunny: 'spin', rainy: 'fall', snowy: 'fall', windy: 'swing', cloudy: 'crawl', sun: 'spin', moon: 'breathe', star: 'spin', tree: 'swing', snake: 'swim',
+    eyes: 'blink', mouth: 'chomp', nose: 'breathe', ears: 'wiggle', hands: 'swing', feet: 'jump', legs: 'jump', arms: 'swing', tongue: 'popout', teeth: 'chomp',
+    hello: 'swing', mommy: 'swing', daddy: 'swing', baby: 'rock', grandma: 'swing', grandpa: 'swing'
+  };
+  const BY_WORLD = { animals: 'hop', zoo: 'hop', food: 'bounce', fruit: 'bounce', vehicles: 'drive', clothes: 'swing', things: 'wiggle', family: 'swing', body: 'breathe', like: 'bounce', see: 'hop', colors: 'breathe' };
+  const motion = it => {
+    const words = String(it.w || it.ex || '').toLowerCase().replace(/[^a-z' ]/g, '').trim();
+    return BY_WORD[words] || BY_WORD[words.split(' ').pop()] || BY_WORD[String(it.ex || '').toLowerCase()] || BY_WORLD[it.wid] || 'wiggle';
+  };
   const vis = it => (it.art && BE.ART && BE.ART.act) ? BE.ART.act(it.art) : it.c
     ? `<span class="sw" style="background:${it.c}${it.c === '#ffffff' ? ';box-shadow:inset 0 0 0 4px #ddd' : ''}"></span>`
-    : `<span class="pic">${it.e}</span>`;
+    : `<span class="pic" data-m="${motion(it)}">${it.e}</span>`;
   const posScene = (pos, e) => `<div class="ps ${pos}"><span class="pbox"></span><span class="pobj">${e || '🐱'}</span></div>`;
   function others(it, n) {
     const pool = shuffle(BE.world(it.wid).items.filter(i => i.id !== it.id));
@@ -110,7 +127,7 @@
         const set = new Set([it.n]); [1, -1, 2, -2, 3].forEach(d => { const v = it.n + d; if (set.size < n && v >= 1 && v <= 10) set.add(v); });
         const nums = shuffle([...set]);
         return { prompt: 'How many? Count with me!', say: 'How many? Count with me!',
-          scene: `<div class="cnt">${Array.from({ length: it.n }, (_, i) => `<span class="ci" data-i="${i + 1}">${it.e}</span>`).join('')}</div>`, countScene: it.n,
+          scene: `<div class="cnt">${Array.from({ length: it.n }, (_, i) => `<span class="ci" data-i="${i + 1}" style="animation-delay:${(i * .28).toFixed(2)}s">${it.e}</span>`).join('')}</div>`, countScene: it.n,
           opts: nums.map(v => ({ k: 'n' + v, html: `<span class="txt">${v}</span>`, say: BE.NUMW[v], ok: v === it.n })), after: it.s };
       }
       case 'position': {
@@ -119,8 +136,8 @@
       case 'rhymes': {
         const mate = shuffle(w.items.filter(i => i.g === it.g && i !== it))[0];
         const rest = shuffle(w.items.filter(i => i.g !== it.g)).slice(0, Math.max(1, n - 1));
-        const opts = shuffle([mate].concat(rest)).map(x => ({ k: x.id, html: `<span class="pic">${x.e}</span><span class="lb">${x.w}</span>`, say: x.w, ok: x === mate, cls: 'has-lb' }));
-        return { prompt: `Which word rhymes with ${it.w}?`, say: `Which word rhymes with ${it.w}?`, scene: `<span class="big-pic">${it.e}</span><span class="sentence">${it.w}</span>`, opts, after: `Yes! ${it.w} and ${mate.w} rhyme!` };
+        const opts = shuffle([mate].concat(rest)).map(x => ({ k: x.id, html: `<span class="pic" data-m="${motion(x)}">${x.e}</span><span class="lb">${x.w}</span>`, say: x.w, ok: x === mate, cls: 'has-lb' }));
+        return { prompt: `Which word rhymes with ${it.w}?`, say: `Which word rhymes with ${it.w}?`, scene: `<span class="big-pic" data-m="${motion(it)}">${it.e}</span><span class="sentence">${it.w}</span>`, opts, after: `Yes! ${it.w} and ${mate.w} rhyme!` };
       }
       case 'letters': {
         const b = M.box(it.id), mode = b <= 1 ? 'name' : b === 2 ? (Math.random() < 0.5 ? 'lower' : 'sound') : 'sound';
@@ -128,11 +145,11 @@
         if (mode === 'name') return { prompt: `Find the letter ${it.L}.`, say: `Find the letter ${it.L}.`, opts: picks.map(x => ({ k: x.id, html: `<span class="txt">${x.L}</span>`, say: x.L, ok: x === it })), after: `Yes! ${it.L}!` };
         if (mode === 'lower') return { prompt: `Find the little ${it.l}.`, say: `Find the little letter ${it.L}.`, opts: picks.map(x => ({ k: x.id, html: `<span class="txt">${x.l}</span>`, say: x.L, ok: x === it })), after: `Yes! Big ${it.L}, little ${it.L}.` };
         return { prompt: `${it.L} says ${it.snd}. Which one starts with ${it.snd}?`, say: `${it.L}. ${it.snd}. Which one starts with ${it.snd}?`,
-          opts: picks.map(x => ({ k: x.id, html: `<span class="pic">${x.e}</span><span class="lb">${x.ex}</span>`, say: x.ex, ok: x === it, cls: 'has-lb' })), after: `Yes! ${it.ex} starts with ${it.L}.` };
+          opts: picks.map(x => ({ k: x.id, html: `<span class="pic" data-m="${motion(x)}">${x.e}</span><span class="lb">${x.ex}</span>`, say: x.ex, ok: x === it, cls: 'has-lb' })), after: `Yes! ${it.ex} starts with ${it.L}.` };
       }
       case 'read': {
         const picks = others(it, n);
-        return { prompt: it.s, say: it.s, silent: true, hintSay: it.s, opts: picks.map(x => ({ k: x.id, html: `<span class="pic">${x.e}</span>`, say: x.s, ok: x === it })), after: it.s };
+        return { prompt: it.s, say: it.s, silent: true, hintSay: it.s, opts: picks.map(x => ({ k: x.id, html: `<span class="pic" data-m="${motion(x)}">${x.e}</span>`, say: x.s, ok: x === it })), after: it.s };
       }
       case 'talk': {
         const ans = shuffle([it.a].concat(it.d.slice(0, 2)));
@@ -149,7 +166,7 @@
     return new Promise(done => {
       const root = api.root;
       // clear whatever the last activity left behind (move, clap, order, hello…), so nothing sits on top of the question
-      root.querySelectorAll('.q,.next-btn,.mv,.cl,.od,.hello-wrap').forEach(e => e.remove());
+      root.querySelectorAll('.q,.next-btn,.mv,.cl,.od,.hello-wrap,.demo').forEach(e => e.remove());
       const box = el('', 'q');
       const scene = q.scene ? el(q.scene, 'q-scene') : null;
       const opts = el('', 'q-opts' + (q.wide ? ' wide' : ''));
@@ -160,6 +177,8 @@
         const b = document.createElement('button'); b.className = 'opt ' + (o.cls || ''); b.innerHTML = o.html; b.dataset.k = o.k; opts.appendChild(b); return b;
       });
       sizeOpts(root, opts, q.opts.length, { scene: !!scene, wide: q.wide, max: q.max });
+      if (BE.ART && BE.ART.still) BE.ART.still(opts);
+      const act = b => { if (BE.ART && BE.ART.play) BE.ART.play(b); b.classList.add('show'); clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove('show'); if (!b.classList.contains('right') && BE.ART && BE.ART.still) BE.ART.still(b); }, 2200); };
       if (scene) {
         // the scene gets exactly the height the options leave free
         const avail = Math.max(60, box.clientHeight - opts.offsetHeight - Math.max(8, innerHeight * 0.02) - 4);
@@ -172,6 +191,7 @@
       let wrong = 0, hint = false, locked = false;
       q.opts.forEach((o, i) => BE.tap(btns[i], () => {
         if (locked) return; Snd.unlock();
+        act(btns[i]);
         if (o.ok) {
           locked = true; btns[i].classList.add('right'); Snd.ding(784);
           const r = btns[i].getBoundingClientRect(); FX.burst(r.left + r.width / 2, r.top + r.height / 2, { n: 14 });
@@ -237,6 +257,15 @@
     }
   }
   BE.joinWords = g => g.length < 3 ? g.join(' and ') : g.slice(0, -1).join(', ') + ' and ' + g[g.length - 1];
+  // the action, large, with its words under it; goes away by itself or when touched
+  function bigShow(api, it, text) {
+    const root = api.root;
+    root.querySelectorAll('.demo').forEach(e => e.remove());
+    const d = el(`<div class="demo-card">${BE.ART.act(it.art)}<div class="demo-word">${text}</div></div>`, 'demo');
+    root.appendChild(d);
+    const close = () => d.remove();
+    api.timeout(close, 3600); api.timeout(() => BE.tap(d, close), 400);
+  }
   BE._lines = lines;   // used by tools/make_manifest.js to list everything the app says
   ACT.meet = function (api, o) {
     BE.setTip && BE.setTip('meet');
@@ -263,6 +292,8 @@
         cards[i].classList.add('seen'); cards[i].style.animation = 'bounce .5s var(--pop)'; setTimeout(() => { cards[i].style.animation = ''; }, 520);
         taps[it.id] = (taps[it.id] || 0) + 1; seen.add(it.id); M.heard(it.id);
         Voice.seq(lines(it, kind, taps[it.id] - 1));
+        if (it.art && BE.ART.act) bigShow(api, it, kind === 'frames' ? it.s : it.w);
+        else if (BE.ART.play) BE.ART.play(cards[i]);
         showNext();
         if (seen.size === items.length) {
           nb.classList.remove('calm-btn');
@@ -278,7 +309,7 @@
     for (const it of o.items) {
       const root = api.root; root.innerHTML = '';
       const drawn = it.art && BE.ART.act;
-      const m = el(`<div class="actor${drawn ? ' drawn' : ''}">${drawn ? BE.ART.act(it.art) : it.e}</div><div class="cmd">${it.cmd}</div>`, 'mv'); root.appendChild(m);
+      const m = el(`<div class="actor${drawn ? ' drawn' : ''}">${drawn ? BE.ART.act(it.art) : it.e}</div><div class="cmd">${it.cmd}</div>`, drawn ? 'mv with-act' : 'mv'); root.appendChild(m);
       const routine = it.wid && BE.world(it.wid).kind === 'routine';
       BE.prompt(root, routine ? it.cmd : `Let's ${it.w}!`, { silent: true });
       await new Promise(done => {
@@ -347,7 +378,7 @@
       await new Promise(done => {
         order.forEach(i => {
           const st = it.steps[i], b = document.createElement('button');
-          b.className = 'od-card'; b.dataset.i = i; b.innerHTML = BE.ART.act(st.art); cards.appendChild(b);
+          b.className = 'od-card'; b.dataset.i = i; b.innerHTML = BE.ART.act(st.art); cards.appendChild(b); BE.ART.still(b);
           BE.tap(b, () => {
             if (busy || b.classList.contains('used')) return; Snd.unlock();
             if (i !== at) {
@@ -357,7 +388,7 @@
               return;
             }
             busy = true; misses = 0; b.classList.add('used'); b.classList.remove('hint'); Snd.ding(700 + at * 90);
-            slots[at].innerHTML = BE.ART.act(st.art) + `<b>${at + 1}</b>`; slots[at].classList.add('full');
+            slots.forEach(x => BE.ART.still(x)); slots[at].innerHTML = BE.ART.act(st.art) + `<b>${at + 1}</b>`; slots[at].classList.add('full');
             at++;
             Voice.say(st.s);
             api.timeout(() => {
@@ -370,7 +401,8 @@
       cards.remove(); box.classList.add('done');
       BE.prompt(root, it.w, { silent: true });
       BE.win(root, innerWidth / 2, innerHeight / 2, { text: false });
-      for (let i = 0; i < it.steps.length; i++) { slots[i].classList.add('now'); await Voice.say(it.steps[i].s); await sleep(api, 250); slots[i].classList.remove('now'); }
+      slots.forEach(x => BE.ART.still(x));
+      for (let i = 0; i < it.steps.length; i++) { slots[i].classList.add('now'); BE.ART.play(slots[i]); await Voice.say(it.steps[i].s); await sleep(api, 1400); slots[i].classList.remove('now'); BE.ART.still(slots[i]); }
       M.heard(it.id); if (wrong) M.wrong(it.id); else M.right(it.id, true);
       await new Promise(done => { const nb = el(BE.ART.icon('next'), 'next-btn'); root.appendChild(nb); BE.tap(nb, () => { Snd.whoosh(); done(); }); });
     }
@@ -384,7 +416,7 @@
       for (let i = 0; i < st.pages.length; i++) {
         root.innerHTML = '';
         const [text, pic] = st.pages[i];
-        const m = el(`<div class="big-pic" style="font-size:min(30vmin,190px);line-height:1.05">${pic}</div><div class="st-page">${text}</div>`, 'mv'); root.appendChild(m);
+        const m = el(`<div class="big-pic story-pic" style="font-size:min(30vmin,190px);line-height:1.05">${pic}</div><div class="st-page">${text}</div>`, 'mv'); root.appendChild(m);
         BE.prompt(root, st.w + ' (' + (i + 1) + '/' + st.pages.length + ')', { silent: true, say: st.w });
         Voice.say(text);
         m.querySelector('.st-page').addEventListener('click', () => Voice.say(text));
