@@ -8,3 +8,17 @@ PLAY.bat
 CHOI-THU.txt
 *.log
 art-src/
+# app build output and signing files
+app/node_modules/
+app/www/
+app/ios/
+app/android/
+keys/
+release/
+*.p8
+*.p12
+*.jks
+*keystore*
+
+# store listing art, uploaded by hand
+store/

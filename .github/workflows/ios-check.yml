@@ -1,0 +1,68 @@
+name: iOS check build
+
+# Builds the iOS app for the simulator with no signing, opens it on an iPhone and an iPad and takes screenshots.
+# It needs NO Apple account.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  check:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Must be Xcode 27 (iOS 27 SDK)
+        run: |
+          xcodebuild -version
+          xcodebuild -version | grep -q "^Xcode 27" || { echo "This runner is not Xcode 27"; exit 1; }
+
+      - name: Create the iOS project
+        working-directory: app
+        run: |
+          npm install
+          node prepare-www.mjs
+          npx cap add ios
+          npx capacitor-assets generate --ios
+          npx cap sync ios
+          node patch-ios.mjs
+
+      - name: Build for the simulator (no signing)
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build
+
+      - name: Open it on an iPhone and an iPad simulator, in English and in Vietnamese
+        timeout-minutes: 35
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          for KIND in iPhone iPad; do
+            DEV=$(xcrun simctl list devices available | grep -E "^ +$KIND" | grep -E 'Pro Max|Pro 13|Pro \(12\.9|Air 13|iPad' | head -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')
+            # the first boot on a runner sometimes shuts itself down: try again until the app installs
+            for TRY in 1 2 3; do
+              xcrun simctl boot "$DEV" || true
+              xcrun simctl bootstatus "$DEV" -b || true
+              sleep 30
+              xcrun simctl install "$DEV" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" && break
+              [ "$TRY" = 3 ] && exit 1
+              xcrun simctl shutdown "$DEV" || true
+            done
+            for L in en vi; do
+              PID=$(xcrun simctl launch --terminate-running-process "$DEV" app.littleplay.english -AppleLanguages "($L)" -AppleLocale "${L}_US" | awk '{print $2}')
+              sleep 40
+              xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/shots/$KIND-$L.png"
+              ps -p "$PID" >/dev/null || { echo "The app closed by itself on $KIND ($L)"; exit 1; }
+            done
+            xcrun simctl shutdown "$DEV" || true
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: little-play-english-ios-simulator
+          path: ${{ runner.temp }}/shots/*.png
+          if-no-files-found: error
