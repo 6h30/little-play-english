@@ -261,7 +261,8 @@
   });
   gate($('#gear'), 2000, () => askAdult(openPanel));
   gate($('#mbadge'), 2000, () => askAdult(openPanel));
-  gate($('#photoBtn'), 1200, () => askAdult(() => { openPanel(); setTimeout(() => $('#phHead').scrollIntoView(), 60); }));
+  // a plain tap: the number question already keeps small children out, and a hidden "hold me" looked like a dead button
+  $('#photoBtn').addEventListener('click', () => askAdult(() => { openPanel(); setTimeout(() => $('#phHead').scrollIntoView(), 60); }));
   gate($('#byeResume'), 2000, () => askAdult(() => { playSec = 0; bye.classList.add('hidden'); }));
 
   /* ---------- Parent area ---------- */

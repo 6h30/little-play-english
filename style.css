@@ -30,7 +30,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .card .ic { font-size: calc(var(--s) * .4); line-height: 1.15; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .08)); }
 .card .lb { font-size: calc(var(--s) * .105); font-weight: 800; color: var(--ink); opacity: .85; line-height: 1.1; }
 
-.gate { position: absolute; overflow: hidden; background: rgba(255, 255, 255, .7); border-radius: 50%; width: 56px; height: 56px; font-size: 26px; display: flex; align-items: center; justify-content: center; z-index: 5; }
+.gate { position: absolute; overflow: hidden; background: rgba(255, 255, 255, .7); border-radius: 50%; width: 56px; height: 56px; font-size: 26px; display: flex; align-items: center; justify-content: center; z-index: 5; touch-action: none; }
 #gear { top: calc(var(--st) + 10px); right: calc(var(--sr) + 10px); opacity: .75; }
 .gate .fill { position: absolute; left: 0; bottom: 0; height: 100%; width: 0; background: rgba(106, 79, 163, .35); }
 .gate.holding .fill { width: 100%; transition: width var(--ms) linear; }
