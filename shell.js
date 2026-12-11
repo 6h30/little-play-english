@@ -162,6 +162,8 @@
 
   /* ---------- Free play in one world ---------- */
   async function startWorld(w) {
+    // set by the app build only (native/iap.js); on the website everything is open
+    if (BE.canPlay && !BE.canPlay(() => startWorld(w))) return;
     Snd.unlock(); Snd.click();
     const api = openStage(w.level);
     const my = runId; curWorld = w; if (w.id === 'family') $('#photoBtn').classList.remove('hidden');
@@ -182,6 +184,7 @@
 
   /* ---------- A play game, round after round until the child goes home ---------- */
   async function startGame(id) {
+    if (BE.canPlay && !BE.canPlay(() => startGame(id))) return;
     Snd.unlock(); Snd.click();
     const api = openStage(S.level); const my = runId;
     while (my === runId) await ACT[id](api);
@@ -189,6 +192,7 @@
 
   /* ---------- Today's adventure ---------- */
   async function startDaily() {
+    if (BE.canPlay && !BE.canPlay(startDaily)) return;
     Snd.unlock(); Snd.click();
     const p = BE.plan(), w = p.world;
     const api = openStage(w.level); const my = runId; if (w.id === 'family') $('#photoBtn').classList.remove('hidden');
@@ -259,6 +263,8 @@
       else { disp.classList.remove('bad'); void disp.offsetWidth; disp.classList.add('bad'); setTimeout(() => { disp.classList.remove('bad'); adultFresh(); }, 450); }
     }
   });
+  BE.askAdult = askAdult;
+  BE.storeChanged = () => { if (!panel.classList.contains('hidden')) redrawPanel(); };
   gate($('#gear'), 2000, () => askAdult(openPanel));
   gate($('#mbadge'), 2000, () => askAdult(openPanel));
   // a plain tap: the number question already keeps small children out, and a hidden "hold me" looked like a dead button
@@ -284,6 +290,7 @@
       <header><h2>${tr('For parents', 'Dành cho phụ huynh')}</h2>
         <div class="seg lang" data-key="plang"><button data-v="vi" class="${S.plang === 'vi' ? 'on' : ''}">VI</button><button data-v="en" class="${S.plang === 'en' ? 'on' : ''}">EN</button></div>
         <button id="panelClose" aria-label="Close">${ART.icon('close')}</button></header>
+      ${BE.storeRow ? BE.storeRow() : ''}
       <h3>${tr('Real-life missions', 'Nhiệm vụ ngoài đời')}</h3>${missHtml}
       <h3 id="phHead">${tr('Family photos', 'Ảnh gia đình')}</h3>
       <p class="note">${tr('Choose real photos so your child sees their own family in "My family". Photos stay on this device only and are never sent anywhere.', 'Chọn ảnh thật để bé thấy chính người nhà mình ở chủ đề "My family". Ảnh chỉ nằm trên máy này, không gửi đi đâu.')}</p>
@@ -317,6 +324,7 @@
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'panelClose') { panel.classList.add('hidden'); if (stage.classList.contains('hidden')) renderMenu(); else if (photosChanged && curWorld && curWorld.id === 'family') startWorld(curWorld); photosChanged = false; return; }
     if (b.dataset.del) { BE.Photos.del(b.dataset.del); photosChanged = true; redrawPanel(); return; }
+    if (b.hasAttribute('data-store')) { BE.openStore(); return; }
     if (b.id === 'offlineBtn') { downloadAll(b); return; }
     if (b.id === 'testVoice') { Snd.unlock(); Voice.say('Hello! Let us learn English together!'); return; }
     if (b.id === 'resetTimer') { playSec = 0; return; }

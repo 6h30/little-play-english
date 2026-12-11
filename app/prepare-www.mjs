@@ -12,4 +12,9 @@ if (missing.length) throw new Error('prepare-www.mjs does not copy: ' + missing.
 fs.rmSync('www', { recursive: true, force: true });
 fs.mkdirSync('www');
 for (const f of FILES) fs.cpSync('../' + f, 'www/' + f, { recursive: true });
+// the app only: seven-day trial and one-time unlock. The website does not get this file, so it stays open
+fs.copyFileSync('../native/iap.js', 'www/iap.js');
+const tag = '<script src="shell.js"></script>';
+if (!html.includes(tag)) throw new Error('Could not find where to add iap.js in index.html');
+fs.writeFileSync('www/index.html', html.replace(tag, `${tag}<script src="iap.js"></script>`));
 console.log('web files copied to app/www/');

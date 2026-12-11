@@ -6,7 +6,7 @@
   "color": "#f97958",
   "orientation": "any",
   "fullscreen": true,
-  "iap": false,
+  "iap": true,
   "usesNonExemptEncryption": false,
   "cameraText": "Take a photo of a family member to show in My family. The photo stays on this device. / Chụp ảnh người nhà để hiện trong My family. Ảnh chỉ nằm trên máy này."
 }
