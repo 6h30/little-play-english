@@ -39,6 +39,7 @@ if (process.env.LOOK_ONLY === 'true') {
   for (const app of [COPY_FROM_APP, APP_ID])
     for (const g of await internalGroups(app)) console.log('LOOK', app, g.attributes.name, '- testers:', (await testersOf(g.id)).length);
   console.log('LOOK groups found:', (await internalGroups(COPY_FROM_APP)).length, 'for the other app,', (await internalGroups(APP_ID)).length, 'for this app');
+  for (const b of (await api('GET', `/v1/builds?filter[app]=${APP_ID}&limit=5`)).data) console.log('LOOK build', b.attributes.version, b.attributes.processingState);
   process.exit(0);
 }
 
