@@ -1,0 +1,28 @@
+name: ASC in-app purchases
+# Creates the two non-consumables (free 7-day trial, one-time unlock). Safe to run again. Never submits anything for review.
+on:
+  workflow_dispatch:
+    inputs:
+      app_id:
+        description: "App Store Connect app id"
+        default: "6845569660"
+jobs:
+  iap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare the key
+        env:
+          P: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          printf '%s' "$P" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/AuthKey.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/AuthKey.p8" >> "$GITHUB_ENV"
+      - name: Create the products
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APP_ID: ${{ inputs.app_id }}
+        run: node .github/scripts/asc-iap.mjs
