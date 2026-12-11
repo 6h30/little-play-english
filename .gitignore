@@ -20,5 +20,5 @@ release/
 *.jks
 *keystore*
 
-# store listing art, uploaded by hand
-store/
+# store art that is uploaded by hand (store.json and shots are read by asc-fill)
+store/graphics/
