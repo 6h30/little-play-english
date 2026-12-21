@@ -19,6 +19,15 @@ html[data-pal="sunset"] {
   --go: linear-gradient(#25a392, #199181); --go-d: #0f6256; --warm: #fb973b; --warm-d: #c9660f;
   --logo1: #ffffff; --logo2: #ffd29b; --logo3: #ff9d8a; --logo4: #bfe0d6;
 }
+html[data-pal="meadow"] {
+  --ink: #3d3a2a; --ink2: #7a7556;
+  --b1: linear-gradient(#f9a44f, #f08a2e); --b1d: #bf5f14; --b1f: #3b1c05;
+  --b2: linear-gradient(#34b3a6, #1f9a90); --b2d: #136c66; --b2f: #ffffff;
+  --b3: linear-gradient(#f7a9ba, #ee8aa2); --b3d: #bb5670; --b3f: #ffffff;
+  --accent: #1f9a90; --accent-d: #136c66; --pick: #fff1c9; --soft: #b9d77a; --faint: #f4f8e2; --paper: #fff8e6;
+  --go: linear-gradient(#34b3a6, #1f9a90); --go-d: #136c66; --warm: #f2863c; --warm-d: #bf5f14;
+  --logo1: #ffffff; --logo2: #f2863c; --logo3: #ffc46b; --logo4: #8fd1c3;
+}
 html, body, button, input { font-family: var(--round); }
 .ic-svg { width: 62%; height: 62%; display: block; pointer-events: none; }
 
@@ -27,6 +36,7 @@ html, body, button, input { font-family: var(--round); }
 .scene .ground { position: absolute; left: 0; right: 0; bottom: -2px; width: 100%; height: clamp(120px, 34vh, 340px); }
 .scene.calm .ground { height: clamp(70px, 17vh, 170px); opacity: .75; }
 .scene.calm .bob, .scene.calm .twinkle { animation: none; }
+html[data-pal="meadow"] .scene.calm .ground { height: auto; min-height: 110px; max-height: 30vh; opacity: 1; }
 .scene .sun { position: absolute; right: 9%; top: 11%; width: min(19vmin, 132px); height: auto; aspect-ratio: 1; animation: breathe 6s ease-in-out infinite; }
 .scene.calm .sun { opacity: .55; animation: none; }
 .scene .moonlight { position: absolute; right: 12%; top: 12%; width: min(15vmin, 104px); height: auto; aspect-ratio: 1; filter: drop-shadow(0 0 14px rgba(255,246,207,.7)); }
@@ -234,6 +244,7 @@ body.speaking .bubi .bubi-talk { display: block; animation: bubi-talk .34s ease-
 }
 #menu.at-map .scene.dark ~ .menu-title { color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.55); }
 
+html[data-pal="meadow"] #splash { background: linear-gradient(#f6e3b6, #cfe6a0 70%, #a9d630); }
 html[data-pal="sunset"] #splash { background: linear-gradient(#f08a72, #fb973b 60%, #ffd89a); }
 .scene .ripples { position: absolute; inset: 0; width: 100%; height: 100%; animation: ripple 9s ease-in-out infinite alternate; }
 .scene.calm .ripples { opacity: .55; animation: none; }
