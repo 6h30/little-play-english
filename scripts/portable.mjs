@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {Script} from 'node:vm';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
-const mime={'.webp':'image/webp','.mp3':'audio/mpeg','.ttf':'font/ttf','.png':'image/png'};
+const mime={'.webp':'image/webp','.mp3':'audio/mpeg','.ttf':'font/ttf','.woff2':'font/woff2','.png':'image/png'};
 const url=f=>'data:'+mime[path.extname(f)]+';base64,'+fs.readFileSync(path.join(root,f)).toString('base64');
 const assets={};
 for(const folder of ['img','voice','sunny']){
@@ -41,7 +41,7 @@ let html=read('index.html')
  })
  .replace('<script src="core.js">',()=>'<script>window.playMedia='+JSON.stringify(assets)+'</script>\n<script src="core.js">')
  .replace(/<script src="([\w.]+)"><\/script>/g,(_,file)=>'<script>\n'+script(file)+'\n</script>');
-const credits=['sunny/Credits.txt','sunny/OFL-nunito.txt','sunny/OFL-lora.txt','img/LICENSE-fluent-emoji.txt'].map(read).join('\n\n');
+const credits=['sunny/Credits.txt','sunny/OFL-baloo2.txt','sunny/OFL-lora.txt','img/LICENSE-fluent-emoji.txt'].map(read).join('\n\n');
 html=html.replace('</body>',()=>'<template id="licenses">'+credits.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template></body>');
 const output=process.argv[2]||'Little_Play_English.html';
 fs.writeFileSync(output,html);

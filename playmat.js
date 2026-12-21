@@ -58,7 +58,7 @@ function smoothPath(c,pts){
   }
   function text(c,word,x,y,px,color=ink,limit=1000,story=false){
     c.save();c.textAlign='center';c.textBaseline='middle';
-    c.font=(story?'italic 700 ':'700 ')+px+'px '+(story?'Story, Georgia':'Round, Nunito')+', sans-serif';
+    c.font=(story?'italic 700 ':'700 ')+px+'px '+(story?'Story, Georgia':'Round, Quicksand')+', sans-serif';
     c.fillStyle=color;c.fillText(word,x,y,limit);c.restore();
   }
   function dot(c,x,y,rx,ry,fill,r=0){

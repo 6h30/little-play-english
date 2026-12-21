@@ -1,6 +1,6 @@
 /* Little Play English: the look of the app. Loaded last, so it wins over the base styles and the games' own styles. */
 :root {
-  --round: "Baloo 2", "Baloo", "Nunito", "Quicksand", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
+  --round: "Baloo 2", "Baloo", "Quicksand", ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif;
   /* Lemon pool */
   --ink: #0a4a52; --ink2: #3f7279;
   --b1: linear-gradient(#ffd23f, #f2bb16); --b1d: #bf820f; --b1f: #0a4a52;
