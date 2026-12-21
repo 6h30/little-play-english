@@ -8,7 +8,7 @@
   const ios = cap.getPlatform() === 'ios';
   // Same ids in App Store Connect. The trial product (price 0) is Apple's own way to offer a timed trial (rule 3.1.1).
   // Google Play sells nothing at price 0, so Android notes the start date on the device.
-  const UNLOCK = 'app.littleplay.english.unlock', TRIAL = 'app.littleplay.english.trial7';
+  const UNLOCK = 'app.littleplay.sunnyhills.unlock', TRIAL = 'app.littleplay.sunnyhills.trial7';
   const DAYS = 7, DAY = 864e5;
   const PRIVACY = 'https://6h30.github.io/little-play-english/privacy.html';
   const store = () => cap.Plugins?.NativePurchases;

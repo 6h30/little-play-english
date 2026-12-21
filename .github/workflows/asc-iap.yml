@@ -5,7 +5,7 @@ on:
     inputs:
       app_id:
         description: "App Store Connect app id"
-        default: "6845569660"
+        default: "6850117656"
 jobs:
   iap:
     runs-on: ubuntu-latest

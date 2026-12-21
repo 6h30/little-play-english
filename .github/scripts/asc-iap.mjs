@@ -6,12 +6,12 @@ import fs from 'node:fs';
 const { ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, APP_ID } = process.env;
 const KEY = fs.readFileSync(ASC_KEY_PATH, 'utf8');
 const BASE = 'VNM'; // the price is set in Vietnamese dong; Apple works out the other countries
-const NOTE = "Tap \"Today's adventure\", then \"I am a grown-up\" and type the number written in words (parental gate). The next screen offers the free 7-day trial, the one-time unlock and Restore purchase.";
+const NOTE = "Tap the gecko's \"Play today\" button, then \"I am a grown-up\" and type the number written in words (parental gate). The next screen offers the free 7-day trial, the one-time unlock and Restore purchase.";
 const ITEMS = [
-  { productId: 'app.littleplay.english.trial7', name: '7-day Trial', price: 0, locales: {
+  { productId: 'app.littleplay.sunnyhills.trial7', name: '7-day Trial', price: 0, locales: {
     'en-US': { name: '7-day Trial', description: 'Everything free for 7 days. No charge.' },
     vi: { name: 'Học thử 7 ngày', description: 'Mở mọi thứ trong 7 ngày, không trừ tiền.' } } },
-  { productId: 'app.littleplay.english.unlock', name: 'Unlock everything', price: 99000, locales: {
+  { productId: 'app.littleplay.sunnyhills.unlock', name: 'Unlock everything', price: 99000, locales: {
     'en-US': { name: 'Unlock Everything', description: 'All lessons and games. Pay once.' },
     vi: { name: 'Mở khoá toàn bộ', description: 'Mọi bài học và trò chơi, mua một lần.' } } },
 ];

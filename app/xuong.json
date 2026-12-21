@@ -1,8 +1,8 @@
 {
-  "slug": "little-play-english",
-  "appName": "Little Play English",
-  "homeName": "LP English",
-  "appId": "app.littleplay.english",
+  "slug": "little-play-sunny-hills",
+  "appName": "Little Play: Sunny Hills",
+  "homeName": "Sunny Hills",
+  "appId": "app.littleplay.sunnyhills",
   "color": "#f97958",
   "orientation": "any",
   "fullscreen": true,
