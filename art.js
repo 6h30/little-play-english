@@ -5,21 +5,25 @@
   const ART = BE.ART = {};
   /* ---------- Two colour sets, taken from the reference palettes ----------
      lemon  : teal pool and lemons  (#0E6973 #118C8C #BAD9CE #F2BB16 #BF820F)
-     sunset : surfboards on a beach (#BF0034 #E84E5E #F97958 #FB973B #68AF9B #199181) */
+     sunset : surfboards on a beach (#BF0034 #E84E5E #F97958 #FB973B #68AF9B #199181)
+     meadow : crayon-felt farm picture given by the owner on 2026-12-21 (cream paper, lime grass, teal and blue hills, orange and pink) */
   const PALETTES = ART.PALETTES = {
     lemon: { name: 'Lemon pool', vi: 'Hồ chanh',
       ink: '#0a4a52', line: '#8fc4b8', shade: '#e4f3ee', feet: '#f2bb16', cheek: '#f7a58f', dot: '#f2bb16', star: '#f2bb16', starLine: '#bf820f', starOff: '#dcebe6',
       tints: ['#bad9ce', '#fbe08a', '#a3d3cf', '#f6d264', '#d3e9e2', '#ffeab5'], confetti: ['#0e6973', '#118c8c', '#bad9ce', '#f2bb16', '#bf820f', '#ffffff'] },
     sunset: { name: 'Sunset surf', vi: 'Hoàng hôn biển',
       ink: '#14524a', line: '#f6ab93', shade: '#fff0e8', feet: '#fb973b', cheek: '#f97958', dot: '#199181', star: '#fb973b', starLine: '#bf5a10', starOff: '#f6ded2',
-      tints: ['#ffc4b2', '#ffd29b', '#bfe0d6', '#ffb6bf', '#ffe2c0', '#a7d4c9'], confetti: ['#bf0034', '#e84e5e', '#f97958', '#fb973b', '#68af9b', '#199181'] }
+      tints: ['#ffc4b2', '#ffd29b', '#bfe0d6', '#ffb6bf', '#ffe2c0', '#a7d4c9'], confetti: ['#bf0034', '#e84e5e', '#f97958', '#fb973b', '#68af9b', '#199181'] },
+    meadow: { name: 'Meadow farm', vi: 'Đồng cỏ nông trại',
+      ink: '#3d3a2a', line: '#b9d77a', shade: '#f6f8e2', feet: '#f2863c', cheek: '#f4a3b3', dot: '#2a9d9a', star: '#f6b63c', starLine: '#c07a12', starOff: '#efe6cc',
+      tints: ['#d9edb2', '#ffdcae', '#c3e6df', '#ffcbd5', '#fff0b8', '#d2e5f3'], confetti: ['#f2863c', '#2a9d9a', '#a9d630', '#f4a3b3', '#e8452c', '#86b8d8'] }
   };
   let pal = PALETTES.lemon;
   ART.setPalette = key => {
     pal = PALETTES[key] || PALETTES.lemon;
     document.documentElement.dataset.pal = PALETTES[key] ? key : 'lemon';
     BE.CONFETTI = pal.confetti;
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = PALETTES[key] === PALETTES.sunset ? '#fb973b' : '#118c8c';
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = PALETTES[key] === PALETTES.sunset ? '#fb973b' : PALETTES[key] === PALETTES.meadow ? '#a9d630' : '#118c8c';
   };
   ART.tint = i => pal.tints[i % pal.tints.length];
   ART.pal = () => pal;
@@ -27,7 +31,11 @@
   /* ---------- Bubi, the talking bubble (the same face as the app icon). Moods: '', 'wave', 'cheer', 'sleep' ---------- */
   let uid = 0;
   // the scenery pieces of canh.js have two colour slots
-  const paint = ART.paint = (name, a, b) => BE.CANH[name].split('#0000a1').join(a).split('#0000b2').join(b || a);
+  // a darker colour of the same family: the soft outline of a drawn piece (same rule as art-src/ve-vien.mjs)
+  const shade = ART.shade = (hex, k = .72) => { const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)), w = [14, 4, -6]; return '#' + v.map((c, i) => Math.max(0, Math.min(255, Math.round(c * k + w[i] * (1 - k) * 2))).toString(16).padStart(2, '0')).join(''); };
+  const paint = ART.paint = (name, a, b) => BE.CANH[name].split('#0000a1').join(a).split('#0000b2').join(b || a).split('#0000c1').join(shade(a)).split('#0000c2').join(shade(b || a));
+  // the crayon-felt filter used by the drawn pieces is defined once for the whole page
+  const ensureFelt = () => { if (!document.getElementById('feltS')) document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${BE.FELT}</defs></svg>`); };
   ART.bubi = function (mood, cls) {
     const id = 'bb' + (++uid);
     const sleeping = mood === 'sleep';
@@ -82,6 +90,30 @@
     sunsetnight: h => stars() + hills(h, tree(110, 200, 1.1, '#0f4a45') + tree(1090, 195, 1.25, '#12554e') + house(262, 236, .9, '#8a3a52', '#5c2238'))
   };
 
+  /* ---------- Meadow farm (crayon felt): cream sky, teal and blue hills, lime grass, orange trees, a barn and a fence ---------- */
+  const ft = x => `<g filter="url(#feltS)">${x}</g>`;
+  const mp = (d, c) => `<path d="${d}" fill="${c}" stroke="${shade(c)}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  const tuft = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-9 0Q-10-13-14-20Q-5-13-2 0ZM-2 0Q-3-18 1-27Q6-16 3 0ZM3 0Q6-13 14-19Q9-9 9 0Z" fill="${c || '#6fae22'}"/></g>`;
+  const poppy = (x, y, s, c) => ft(`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0V40" stroke="#4e9a3c" stroke-width="3.4" stroke-linecap="round"/><path d="M0 26Q-14 22-17 11Q-6 11 0 24Z" fill="#5dac47"/>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-10" rx="8.5" ry="11.5" fill="${c || '#f2733a'}" stroke="#d9561f" stroke-width="1.4" transform="rotate(${a})"/>`).join('')}<circle r="5.4" fill="#e04a1c"/><circle r="2.3" fill="#4a2f2a"/></g>`);
+  const daisy = (x, y, s) => ft(`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0V34" stroke="#4e9a3c" stroke-width="3" stroke-linecap="round"/>${Array.from({ length: 8 }, (_, i) => `<ellipse cx="0" cy="-9" rx="4.2" ry="8.5" fill="#fff" stroke="#d8cfa8" stroke-width="1.2" transform="rotate(${i * 45})"/>`).join('')}<circle r="5" fill="#f6c445" stroke="#d99a1c" stroke-width="1.2"/></g>`);
+  const fence = (x, y, s, n) => ft(`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2" y="-26" width="${n * 26 + 12}" height="6" rx="2.5" fill="#d6a15a" stroke="#b07a38" stroke-width="1.4"/><rect x="-2" y="-11" width="${n * 26 + 12}" height="6" rx="2.5" fill="#d6a15a" stroke="#b07a38" stroke-width="1.4"/>${Array.from({ length: n + 1 }, (_, i) => `<path d="M${i * 26} 6V-38Q${i * 26 + 5} -45 ${i * 26 + 10} -38V6Z" fill="#e2b06a" stroke="#b9843c" stroke-width="1.8"/>`).join('')}</g>`);
+  const mhills = (h, extra, back) => ft(
+    mp('M0 188C100 126 240 110 370 152S560 214 650 206L650 330H0Z', h[0]) + mp('M400 262C520 190 780 100 950 134S1140 150 1200 126V330H400Z', h[1]) + (back || '')
+  ) + (extra || '');
+  const meadowGrass = (c, patch) => ft(mp('M0 252C220 216 500 226 760 240S1100 242 1200 224V330H0Z', c) + `<ellipse cx="260" cy="282" rx="190" ry="20" fill="${patch}" opacity=".55"/><ellipse cx="860" cy="290" rx="230" ry="18" fill="${patch}" opacity=".5"/><ellipse cx="600" cy="304" rx="150" ry="12" fill="${patch}" opacity=".4"/>`);
+  const grassTufts = c => [[70, 280, 1], [330, 300, 1.2], [520, 292, .9], [760, 304, 1.1], [980, 286, 1], [1160, 310, 1.2]].map(([x, y, k]) => ft(tuft(x, y, k, c))).join('');
+  const cornerFlowers = () => poppy(40, 262, 1.15) + poppy(92, 282, .9, '#f2733a') + daisy(138, 296, .85) + daisy(22, 304, .7) + poppy(1162, 268, 1.1) + poppy(1108, 286, .9) + daisy(1066, 300, .85) + daisy(1184, 304, .7);
+  const mbarn = (x, y, s) => ft(`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-46 -4V-58L0 -82L46 -58V-4Z" fill="#ee7a3a" stroke="#c4521f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-54 -54L0 -90L54 -54L50 -48L0 -80L-50 -48Z" fill="#c24a2a" stroke="#963515" stroke-width="2"/><rect x="-20" y="-40" width="40" height="36" rx="3" fill="#fff1d2" stroke="#c4521f" stroke-width="2"/><path d="M-20 -40L20 -4M20 -40L-20 -4" stroke="#ee7a3a" stroke-width="3.2"/><rect x="-9" y="-70" width="18" height="12" rx="2" fill="#fff1d2" stroke="#c4521f" stroke-width="1.8"/></g>`);
+  const MEAD = ['#8fcdbb', '#8dbbe0', '#a9d630'];
+  const flowersAndFence = () => fence(930, 262, .9, 7) + fence(280, 268, .75, 4);
+  Object.assign(DECO, {
+    meadowhome: () => mhills(MEAD, '', '') + mbarn(110, 238, 1.15) + tree(235, 232, 1, '#66b84a', '#f58a2d') + tree(1075, 222, 1.45, '#5fb54a') + meadowGrass(MEAD[2], '#bfe35c') + flowersAndFence() + grassTufts('#7cb82a') + cornerFlowers(),
+    meadowfield: () => mhills(['#9ed4c4', '#9cc8e6'], '', '') + tree(150, 238, 1.2, '#66b84a', '#f58a2d') + tree(1040, 232, 1.1, '#5fb54a', '#f58a2d') + tree(1130, 246, .8, '#72c04e') + meadowGrass('#a9d630', '#bfe35c') + grassTufts('#7cb82a') + cornerFlowers(),
+    meadowfarm: () => mhills(['#8fcdbb', '#8dbbe0'], '', '') + mbarn(980, 236, 1.2) + tree(160, 236, 1.1, '#66b84a', '#f58a2d') + meadowGrass('#a9d630', '#bfe35c') + fence(60, 270, .8, 5) + fence(720, 272, .8, 3) + grassTufts('#7cb82a') + cornerFlowers(),
+    meadowdusk: () => mhills(['#c9b98a', '#a8b98f'], '', '') + tree(130, 238, 1.2, '#7fb04a', '#f2863c') + tree(235, 250, .8, '#8cbc50', '#f2863c') + tree(1060, 232, 1.3, '#7fb04a', '#f2863c') + tree(1150, 248, .8, '#8cbc50') + meadowGrass('#a6c93e', '#c4dd68') + grassTufts('#6f9c26') + cornerFlowers(),
+    meadownight: () => stars() + mhills(['#2f6a66', '#2c5a78'], '', '') + tree(120, 232, 1.2, '#2f7a52') + tree(1080, 226, 1.3, '#2a6f4c') + mbarn(900, 244, .9) + meadowGrass('#3f8f4e', '#4aa05a') + grassTufts('#2f7a3e')
+  });
+
   const SETS = {
     lemon: {
       home: { sky: 'linear-gradient(165deg, #0e6973 0%, #118c8c 45%, #2aa7a2 100%)', deco: 'pool', water: true, dark: true },
@@ -90,6 +122,14 @@
       3: { sky: 'linear-gradient(#bad9ce 0%, #e3f1ea 55%, #fff6e4 100%)', deco: 'garden', h: ['#cfe3c4', '#9cc9a5', '#68af9b'], sun: true, clouds: true },
       4: { sky: 'linear-gradient(#083f47 0%, #0e6973 55%, #3f9b95 100%)', deco: 'night', h: ['#12767c', '#0e6168', '#0a4a52'], dark: true },
       5: { sky: 'linear-gradient(#f2bb16 0%, #f8d877 50%, #fff4cf 100%)', deco: 'grove', h: ['#c9c76a', '#8fae55', '#118c8c'], sun: true, clouds: true }
+    },
+    meadow: {
+      home: { sky: 'linear-gradient(#f6e3b6 0%, #faebc8 45%, #fdf3da 100%)', deco: 'meadowhome', sun: true, clouds: true },
+      1: { sky: 'linear-gradient(#d5ecef 0%, #ecf3de 55%, #fdf1cf 100%)', deco: 'meadowfield', sun: true, clouds: true },
+      2: { sky: 'linear-gradient(#f6e3b6 0%, #faebc8 55%, #fdf3da 100%)', deco: 'meadowfarm', sun: true, clouds: true },
+      3: { sky: 'linear-gradient(#ffdcb5 0%, #fdeacb 55%, #fff4da 100%)', deco: 'meadowdusk', sun: true, clouds: true },
+      4: { sky: 'linear-gradient(#1f3b4d 0%, #2d5a63 55%, #4f8b7e 100%)', deco: 'meadownight', dark: true },
+      5: { sky: 'linear-gradient(#f8d27a 0%, #fbe3a0 50%, #fff3cf 100%)', deco: 'meadowdusk', sun: true, clouds: true }
     },
     sunset: {
       home: { sky: 'linear-gradient(#2f9e92 0%, #8fc9b6 15%, #ffd2a8 32%, #fb9a6b 52%, #f97958 62%, #fb973b 76%, #ffd89a 100%)', deco: 'beach', sea: ['#199181', '#14796c', '#f3c999'], sun: true, clouds: true },
@@ -111,9 +151,11 @@
       + piece('boards-r', '-45 -160 180 285', board(0, 14, .92, -6, '#199181', '#fff') + board(84, 0, 1.05, 9, '#f97958', '#bf0034'));
     return '';
   }
-  function ground(t) {
+  function ground(t, calm) {
+    ensureFelt();
     const body = t.deco === 'beach' ? DECO.beach(t.sea) : DECO[t.deco](t.h);
-    return `<svg class="ground" viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${body}</svg>`;
+    // behind a game the meadow is a lower strip that still shows the whole top of the hills
+    return `<svg class="ground" viewBox="${calm && pal === PALETTES.meadow ? '0 105 1200 215' : '0 0 1200 320'}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${body}</svg>`;
   }
   const cloud = (cls) => `<svg class="cloud ${cls}" viewBox="0 0 120 60" aria-hidden="true">${BE.CANH.cloud}</svg>`;
   // the backdrop element for a theme; calm = quieter version behind a game
@@ -122,7 +164,7 @@
     const t = set[key] || set.home;
     const d = document.createElement('div'); d.className = 'scene' + (calm ? ' calm' : '') + (t.dark ? ' dark' : '') + (t.water ? ' water' : '');
     d.style.background = t.sky;
-    d.innerHTML = (t.water ? ripples() : `<svg class="${t.sun ? 'sun' : 'moonlight'}" viewBox="-2 -2 104 104" aria-hidden="true">${BE.CANH[t.sun ? 'sun' : 'moon']}</svg>`) + (t.clouds ? cloud('c1') + cloud('c2') + cloud('c3') : '') + ground(t) + floating(t);
+    d.innerHTML = (t.water ? ripples() : `<svg class="${t.sun ? 'sun' : 'moonlight'}" viewBox="-2 -2 104 104" aria-hidden="true">${BE.CANH[t.sun ? 'sun' : 'moon']}</svg>`) + (t.clouds ? cloud('c1') + cloud('c2') + cloud('c3') : '') + ground(t, calm) + floating(t);
     return d;
   };
 

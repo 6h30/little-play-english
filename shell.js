@@ -7,7 +7,9 @@
   let curApi = null, playSec = 0, view = 'home', mapLevel = S.level, runId = 0, curWorld = null;
   S.plang = S.plang || ((navigator.language || '').toLowerCase().startsWith('vi') ? 'vi' : 'en');
   const ART = BE.ART;
-  S.pal = S.pal || 'sunset'; ART.setPalette(S.pal);
+  // 2026-12-21: the crayon-felt Meadow farm look is the new default; only a palette the parent picked by hand is kept
+  if (!S.palPicked) S.pal = 'meadow';
+  S.pal = S.pal || 'meadow'; ART.setPalette(S.pal);
   const tr = (en, vi) => S.plang === 'vi' ? vi : en;
 
   let voiceUnlocked = false;
@@ -417,7 +419,7 @@
       S[key] = v === 'true' ? true : v === 'false' ? false : (isNaN(+v) ? v : +v);
       if (key === 'level') { mapLevel = S.level; }
       if (key === 'muted') { Voice.stop(); Snd.vol(S.volume); }
-      if (key === 'pal') repaint();
+      if (key === 'pal') { S.palPicked = true; repaint(); }
       BE.save(); renderPanel();
     }
   });
