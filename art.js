@@ -97,21 +97,40 @@
   const poppy = (x, y, s, c) => ft(`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0V40" stroke="#4e9a3c" stroke-width="3.4" stroke-linecap="round"/><path d="M0 26Q-14 22-17 11Q-6 11 0 24Z" fill="#5dac47"/>${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-10" rx="8.5" ry="11.5" fill="${c || '#f2733a'}" stroke="#d9561f" stroke-width="1.4" transform="rotate(${a})"/>`).join('')}<circle r="5.4" fill="#e04a1c"/><circle r="2.3" fill="#4a2f2a"/></g>`);
   const daisy = (x, y, s) => ft(`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0V34" stroke="#4e9a3c" stroke-width="3" stroke-linecap="round"/>${Array.from({ length: 8 }, (_, i) => `<ellipse cx="0" cy="-9" rx="4.2" ry="8.5" fill="#fff" stroke="#d8cfa8" stroke-width="1.2" transform="rotate(${i * 45})"/>`).join('')}<circle r="5" fill="#f6c445" stroke="#d99a1c" stroke-width="1.2"/></g>`);
   const fence = (x, y, s, n) => ft(`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2" y="-26" width="${n * 26 + 12}" height="6" rx="2.5" fill="#d6a15a" stroke="#b07a38" stroke-width="1.4"/><rect x="-2" y="-11" width="${n * 26 + 12}" height="6" rx="2.5" fill="#d6a15a" stroke="#b07a38" stroke-width="1.4"/>${Array.from({ length: n + 1 }, (_, i) => `<path d="M${i * 26} 6V-38Q${i * 26 + 5} -45 ${i * 26 + 10} -38V6Z" fill="#e2b06a" stroke="#b9843c" stroke-width="1.8"/>`).join('')}</g>`);
-  const mhills = (h, extra, back) => ft(
-    mp('M0 188C100 126 240 110 370 152S560 214 650 206L650 330H0Z', h[0]) + mp('M400 262C520 190 780 100 950 134S1140 150 1200 126V330H400Z', h[1]) + (back || '')
-  ) + (extra || '');
-  const meadowGrass = (c, patch) => ft(mp('M0 252C220 216 500 226 760 240S1100 242 1200 224V330H0Z', c) + `<ellipse cx="260" cy="282" rx="190" ry="20" fill="${patch}" opacity=".55"/><ellipse cx="860" cy="290" rx="230" ry="18" fill="${patch}" opacity=".5"/><ellipse cx="600" cy="304" rx="150" ry="12" fill="${patch}" opacity=".4"/>`);
-  const grassTufts = c => [[70, 280, 1], [330, 300, 1.2], [520, 292, .9], [760, 304, 1.1], [980, 286, 1], [1160, 310, 1.2]].map(([x, y, k]) => ft(tuft(x, y, k, c))).join('');
-  const cornerFlowers = () => poppy(40, 262, 1.15) + poppy(92, 282, .9, '#f2733a') + daisy(138, 296, .85) + daisy(22, 304, .7) + poppy(1162, 268, 1.1) + poppy(1108, 286, .9) + daisy(1066, 300, .85) + daisy(1184, 304, .7);
-  const mbarn = (x, y, s) => ft(`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-46 -4V-58L0 -82L46 -58V-4Z" fill="#ee7a3a" stroke="#c4521f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-54 -54L0 -90L54 -54L50 -48L0 -80L-50 -48Z" fill="#c24a2a" stroke="#963515" stroke-width="2"/><rect x="-20" y="-40" width="40" height="36" rx="3" fill="#fff1d2" stroke="#c4521f" stroke-width="2"/><path d="M-20 -40L20 -4M20 -40L-20 -4" stroke="#ee7a3a" stroke-width="3.2"/><rect x="-9" y="-70" width="18" height="12" rx="2" fill="#fff1d2" stroke="#c4521f" stroke-width="1.8"/></g>`);
+  // The meadow is drawn far wider than the 1200-unit picture and is fitted by height, so on a wide window the hills simply go on
+  // (nothing is cropped or stretched). Pieces left and right of the centre are placed by a fixed pattern, so a scene always looks the same.
+  const X0 = -1800, X1 = 3000;
+  const bumps = (color, base, P, lo, hi, x0, k) => {
+    let d = `M${x0} 340L${x0} ${base}`;
+    for (let i = 0, x = x0; x < X1 + P; i++, x += P) { const a = lo + (hi - lo) * (((i + k) * 37) % 11) / 10; d += `C${x + P * .28} ${base - a * 1.35} ${x + P * .72} ${base - a * 1.35} ${x + P} ${base}`; }
+    return mp(d + 'V340Z', color);
+  };
+  const mhills = h => ft(bumps(h[1], 222, 1000, 45, 115, -1900, 2) + bumps(h[0], 238, 800, 35, 95, -1700, 5));
+  const meadowGrass = (c, patch) => ft(bumps(c, 252, 1200, 8, 26, -1800, 3) + range(-1700, X1, 560).map((x, i) => `<ellipse cx="${x + (i * 97) % 200}" cy="${282 + (i * 53) % 26}" rx="${150 + (i * 41) % 90}" ry="${14 + (i * 7) % 8}" fill="${patch}" opacity=".5"/>`).join(''));
+  const range = (a, b, st) => Array.from({ length: Math.ceil((b - a) / st) }, (_, i) => a + i * st);
+  const inHero = x => x > -60 && x < 1260;
   const MEAD = ['#8fcdbb', '#8dbbe0', '#a9d630'];
-  const flowersAndFence = () => fence(930, 262, .9, 7) + fence(280, 268, .75, 4);
+  const mbarn = (x, y, s) => ft(`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-46 -4V-58L0 -82L46 -58V-4Z" fill="#ee7a3a" stroke="#c4521f" stroke-width="2.4" stroke-linejoin="round"/><path d="M-54 -54L0 -90L54 -54L50 -48L0 -80L-50 -48Z" fill="#c24a2a" stroke="#963515" stroke-width="2"/><rect x="-20" y="-40" width="40" height="36" rx="3" fill="#fff1d2" stroke="#c4521f" stroke-width="2"/><path d="M-20 -40L20 -4M20 -40L-20 -4" stroke="#ee7a3a" stroke-width="3.2"/><rect x="-9" y="-70" width="18" height="12" rx="2" fill="#fff1d2" stroke="#c4521f" stroke-width="1.8"/></g>`);
+  // flowers, tufts and now and then a fence or a tree, all across the wide meadow
+  const scatter = (o) => {
+    const out = [];
+    range(X0, X1, 130).forEach((x0, i) => {
+      const x = x0 + (i * 47) % 90, r = (i * 7 + 3) % 10;
+      if (r < 3) out.push(poppy(x, 268 + (i * 13) % 30, .85 + (i % 3) * .12));
+      else if (r < 5) out.push(daisy(x, 285 + (i * 11) % 28, .7 + (i % 2) * .15));
+      else if (r < 8) out.push(ft(tuft(x, 290 + (i * 17) % 28, .9 + (i % 3) * .15, o.tuft)));
+    });
+    range(X0 + 200, X1, 620).forEach((x, i) => { if (!inHero(x)) out.push(i % 2 ? fence(x, 266 + (i * 5) % 8, .85, 3 + i % 4) : tree(x, 236 + (i * 9) % 14, .95 + (i % 3) * .15, o.leaf, i % 3 ? o.fruit : ''));  });
+    return out.join('');
+  };
+  const meadowScene = (h, hero, o) => mhills(h) + meadowGrass(o.grass, o.patch) + scatter(o) + hero;
+  const L1 = { grass: '#a9d630', patch: '#bfe35c', tuft: '#7cb82a', leaf: '#66b84a', fruit: '#f58a2d' };
   Object.assign(DECO, {
-    meadowhome: () => mhills(MEAD, '', '') + mbarn(110, 238, 1.15) + tree(235, 232, 1, '#66b84a', '#f58a2d') + tree(1075, 222, 1.45, '#5fb54a') + meadowGrass(MEAD[2], '#bfe35c') + flowersAndFence() + grassTufts('#7cb82a') + cornerFlowers(),
-    meadowfield: () => mhills(['#9ed4c4', '#9cc8e6'], '', '') + tree(150, 238, 1.2, '#66b84a', '#f58a2d') + tree(1040, 232, 1.1, '#5fb54a', '#f58a2d') + tree(1130, 246, .8, '#72c04e') + meadowGrass('#a9d630', '#bfe35c') + grassTufts('#7cb82a') + cornerFlowers(),
-    meadowfarm: () => mhills(['#8fcdbb', '#8dbbe0'], '', '') + mbarn(980, 236, 1.2) + tree(160, 236, 1.1, '#66b84a', '#f58a2d') + meadowGrass('#a9d630', '#bfe35c') + fence(60, 270, .8, 5) + fence(720, 272, .8, 3) + grassTufts('#7cb82a') + cornerFlowers(),
-    meadowdusk: () => mhills(['#c9b98a', '#a8b98f'], '', '') + tree(130, 238, 1.2, '#7fb04a', '#f2863c') + tree(235, 250, .8, '#8cbc50', '#f2863c') + tree(1060, 232, 1.3, '#7fb04a', '#f2863c') + tree(1150, 248, .8, '#8cbc50') + meadowGrass('#a6c93e', '#c4dd68') + grassTufts('#6f9c26') + cornerFlowers(),
-    meadownight: () => stars() + mhills(['#2f6a66', '#2c5a78'], '', '') + tree(120, 232, 1.2, '#2f7a52') + tree(1080, 226, 1.3, '#2a6f4c') + mbarn(900, 244, .9) + meadowGrass('#3f8f4e', '#4aa05a') + grassTufts('#2f7a3e')
+    meadowhome: () => meadowScene(MEAD, mbarn(110, 238, 1.15) + tree(235, 232, 1, '#66b84a', '#f58a2d') + tree(1075, 222, 1.45, '#5fb54a') + fence(930, 262, .9, 7) + fence(280, 268, .75, 4), L1),
+    meadowfield: () => meadowScene(['#9ed4c4', '#9cc8e6'], tree(150, 238, 1.2, '#66b84a', '#f58a2d') + tree(1040, 232, 1.1, '#5fb54a', '#f58a2d') + tree(1130, 246, .8, '#72c04e'), L1),
+    meadowfarm: () => meadowScene(['#8fcdbb', '#8dbbe0'], mbarn(980, 236, 1.2) + tree(160, 236, 1.1, '#66b84a', '#f58a2d') + fence(60, 270, .8, 5) + fence(720, 272, .8, 3), L1),
+    meadowdusk: () => meadowScene(['#c9b98a', '#a8b98f'], tree(130, 238, 1.2, '#7fb04a', '#f2863c') + tree(235, 250, .8, '#8cbc50', '#f2863c') + tree(1060, 232, 1.3, '#7fb04a', '#f2863c') + tree(1150, 248, .8, '#8cbc50'), { grass: '#a6c93e', patch: '#c4dd68', tuft: '#6f9c26', leaf: '#7fb04a', fruit: '#f2863c' }),
+    meadownight: () => meadowScene(['#2f6a66', '#2c5a78'], tree(120, 232, 1.2, '#2f7a52') + tree(1080, 226, 1.3, '#2a6f4c') + mbarn(900, 244, .9), { grass: '#3f8f4e', patch: '#4aa05a', tuft: '#2f7a3e', leaf: '#2f7a52', fruit: '' })
   });
 
   const SETS = {
@@ -155,7 +174,9 @@
     ensureFelt();
     const body = t.deco === 'beach' ? DECO.beach(t.sea) : DECO[t.deco](t.h);
     // behind a game the meadow is a lower strip that still shows the whole top of the hills
-    return `<svg class="ground" viewBox="${calm && pal === PALETTES.meadow ? '0 105 1200 215' : '0 0 1200 320'}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${body}</svg>`;
+    const meadow = pal === PALETTES.meadow;
+    return `<svg class="ground" viewBox="${meadow ? '0 90 1200 235' : '0 0 1200 320'}" preserveAspectRatio="${meadow ? 'xMidYMax meet' : 'xMidYMax slice'}" aria-hidden="true">${body}</svg>`
+      + (meadow && t.deco === 'meadownight' ? `<svg class="skystars" viewBox="0 0 1200 160" preserveAspectRatio="xMidYMin slice" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:50%">${stars()}</svg>` : '');
   }
   const cloud = (cls) => `<svg class="cloud ${cls}" viewBox="0 0 120 60" aria-hidden="true">${BE.CANH.cloud}</svg>`;
   // the backdrop element for a theme; calm = quieter version behind a game

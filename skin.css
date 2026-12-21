@@ -36,7 +36,7 @@ html, body, button, input { font-family: var(--round); }
 .scene .ground { position: absolute; left: 0; right: 0; bottom: -2px; width: 100%; height: clamp(120px, 34vh, 340px); }
 .scene.calm .ground { height: clamp(70px, 17vh, 170px); opacity: .75; }
 .scene.calm .bob, .scene.calm .twinkle { animation: none; }
-html[data-pal="meadow"] .scene.calm .ground { height: auto; min-height: 110px; max-height: 30vh; opacity: 1; }
+html[data-pal="meadow"] .scene.calm .ground { height: clamp(110px, 26vh, 250px); opacity: 1; }
 .scene .sun { position: absolute; right: 9%; top: 11%; width: min(19vmin, 132px); height: auto; aspect-ratio: 1; animation: breathe 6s ease-in-out infinite; }
 .scene.calm .sun { opacity: .55; animation: none; }
 .scene .moonlight { position: absolute; right: 12%; top: 12%; width: min(15vmin, 104px); height: auto; aspect-ratio: 1; filter: drop-shadow(0 0 14px rgba(255,246,207,.7)); }
