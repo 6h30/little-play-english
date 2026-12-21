@@ -74,19 +74,19 @@ jobs:
       - name: Open it in English
         timeout-minutes: 8
         run: |
-          PID=$(xcrun simctl launch "$DEV" app.littleplay.sunnyhills -AppleLanguages "(en)" -AppleLocale en_US | awk '{print $2}')
+          PID=$(xcrun simctl launch "$DEV" app.littleplay.english -AppleLanguages "(en)" -AppleLocale en_US | awk '{print $2}')
           echo "app pid $PID"
           for T in 15 30 45; do sleep 15; echo "--- ${T}s"; ps -A -o pcpu,rss,comm -r | head -8 | cut -c1-200; done
           OK=0
           for TRY in 1 2 3; do xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/shots/$KIND-en.png" && { OK=1; break; }; sleep 20; done
           ps -p "$PID" >/dev/null || { echo "The app closed by itself (en)"; exit 1; }
-          xcrun simctl terminate "$DEV" app.littleplay.sunnyhills
+          xcrun simctl terminate "$DEV" app.littleplay.english
           [ "$OK" = 1 ]
 
       - name: Open it in Vietnamese
         timeout-minutes: 8
         run: |
-          PID=$(xcrun simctl launch "$DEV" app.littleplay.sunnyhills -AppleLanguages "(vi)" -AppleLocale vi_US | awk '{print $2}')
+          PID=$(xcrun simctl launch "$DEV" app.littleplay.english -AppleLanguages "(vi)" -AppleLocale vi_US | awk '{print $2}')
           sleep 30
           for TRY in 1 2 3; do xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/shots/$KIND-vi.png" && break; sleep 20; done
           ps -p "$PID" >/dev/null || { echo "The app closed by itself (vi)"; exit 1; }
