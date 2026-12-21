@@ -45,7 +45,7 @@
     heardShare(world) { const w = typeof world === 'string' ? BE.world(world) : world; return w.items.filter(i => M.box(i.id) >= 1).length / w.items.length; },
     levelProgress(n) { const ws = BE.WORLDS.filter(w => w.level === n); return ws.reduce((a, w) => a + M.progress(w), 0) / ws.length; },
     totals() { let heard = 0, known = 0, solid = 0; Object.keys(BE.ITEMS).forEach(id => { const b = M.box(id); if (b >= 1) heard++; if (b >= 2) known++; if (b >= 4) solid++; }); return { heard, known, solid, all: Object.keys(BE.ITEMS).length }; },
-    reset() { S.m = {}; S.missions = []; S.stickers = 0; S.days = []; BE.save(); }
+    reset() { S.matStamps = {}; S.m = {}; S.missions = []; S.stickers = 0; S.days = []; BE.save(); }
   };
 
   // Words a child has met get better care: pick the ones that need practice most

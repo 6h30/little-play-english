@@ -18,12 +18,12 @@
   document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
   function makeApi(root) {
-    const cl = [];
+    const cl = [], timers = new Set();
     return {
-      root, S,
+      root, S, onCleanup(fn) { cl.push(fn); },
       on(t, ev, fn, opt) { t.addEventListener(ev, fn, opt); cl.push(() => t.removeEventListener(ev, fn, opt)); },
-      timeout(fn, ms) { const h = setTimeout(fn, ms); cl.push(() => clearTimeout(h)); return h; },
-      cleanup() { cl.forEach(f => f()); cl.length = 0; }
+      timeout(fn, ms) { const h = setTimeout(() => { timers.delete(h); fn(); }, ms); timers.add(h); return h; },
+      cleanup() { timers.forEach(clearTimeout); timers.clear(); cl.forEach(f => f()); cl.length = 0; }
     };
   }
   const onTap = BE.tap;
@@ -44,14 +44,55 @@
     b.innerHTML = `<span class="badge">${ART.icon(icon)}</span><span class="tx"><span class="lb">${title}</span><span class="sub">${sub}</span></span>`;
     onTap(b, () => { Snd.click(); fn(); }); return b;
   }
+  let unmount = null, fallback = typeof ResizeObserver !== 'function';
+  const sound = $('#soundMat');
+  function showSound() {
+    sound.innerHTML = ART.icon('speaker');
+    sound.setAttribute('aria-pressed', String(!S.muted));
+    sound.setAttribute('aria-label', S.muted ? tr('Turn sound on', 'Bật âm thanh') : tr('Mute', 'Tắt âm thanh'));
+  }
+  onTap(sound, () => {
+    S.muted = !S.muted;
+    if (!S.muted && !S.volume) S.volume = 0.65;
+    Voice.stop(); Snd.vol(S.volume); BE.save(); showSound();
+    if (!S.muted) Snd.marimba(523);
+  });
+  function stopMat() { if (unmount) { unmount(); unmount = null; } }
+  function route(key) {
+    if (key === 'fallback') { fallback = true; renderMenu(); return; }
+    if (key === 'daily') return startDaily();
+    if (['games', 'album', 'map'].includes(key)) {
+      Snd.click(); view = key; mapLevel = S.level; renderMenu(); return;
+    }
+    if (BE.canPlay && !BE.canPlay(() => route(key))) return;
+    Snd.unlock(); Snd.click();
+    const api = openStage(S.level);
+    stage.classList.add('at-sunny');
+    BE.Garden.start(api, key);
+  }
   function renderMenu() {
+    stopMat();
+    const mat = view === 'home' && !fallback && S.menuStyle !== 'classic';
+    menu.classList.toggle('at-sunny', mat);
+    sound.classList.toggle('hidden', !mat);
+    showSound();
+    document.documentElement.lang = S.plang;
+    $('#gear').setAttribute('aria-label', tr('Parents · hold for 2 seconds', 'Phụ huynh · giữ 2 giây'));
+    $('#adult .adult-title').textContent = tr('Grown-ups only','Dành cho phụ huynh');
+    $('#adult .adult-q').firstChild.textContent = tr('Type this number ','Nhập số viết bằng chữ ');
+    $('#byeResume').firstChild.textContent = tr('Parents · hold for 2 seconds to resume', 'Phụ huynh · giữ 2 giây để tiếp tục');
+    bye.querySelector('.bye-text').innerHTML = tr('All done playing!<br>See you next time.', 'Đến giờ nghỉ rồi!<br>Hẹn gặp lại bé nhé.');
+    nudge?.remove();
     grid.innerHTML = ''; grid.removeAttribute('style'); grid.className = view;
     levelbar.classList.toggle('hidden', view !== 'map'); menuBack.classList.toggle('hidden', view === 'home');
     menu.classList.toggle('at-home', view === 'home'); menu.classList.toggle('at-map', view === 'map');
     const open = BE.openMissions().length > 0;
     $('#mbadge').classList.toggle('hidden', !(open && view === 'home'));
     const got = Math.min(S.stickers, ART.STICKERS.length);
-    if (view === 'home') {
+    if (mat) {
+      menu.querySelectorAll('.scene').forEach(el => el.remove()); sceneKey = null;
+      unmount = BE.Mat.mount(grid, route);
+    } else if (view === 'home') {
       menuScene('home');
       const L = BE.LEVELS[S.level - 1], t = M.totals();
       grid.innerHTML = logoHtml() + `<div class="home-mid"><div class="hero">${ART.bubi('wave')}</div><div class="home-btns"></div></div><div class="hstat">${ART.star(true)}<span>${tr(`${t.known} words known`, `Bé đã biết ${t.known} từ`)}</span></div>`;
@@ -74,6 +115,21 @@
     } else if (view === 'album') {
       menuScene('home');
       menuTitle.textContent = tr('Sticker book', 'Sổ sticker');
+      const stamps = S.matStamps || {};
+      const heading = document.createElement('div'); heading.className = 'album-note';
+      heading.textContent = tr('Finish three rounds in one scene to earn a stamp.', 'Hoàn thành ba lượt trong một khu chơi để nhận một con dấu.');
+      grid.appendChild(heading);
+      BE.Mat.entries.forEach(([key,en,vi,art,num]) => {
+        const d = document.createElement('button'); d.className = 'stk matStamp' + (stamps[key] ? '' : ' no');
+        const icon = document.createElement('canvas'); icon.width = icon.height = 176;
+        d.appendChild(icon); d.setAttribute('aria-label', tr(en, vi)); d.disabled = !stamps[key];
+        BE.Mat.load([art]).then(() => BE.Mat.sprite(icon.getContext('2d'),art,num,88,88,162)).catch(() => { d.textContent=tr(en,vi); });
+        if (stamps[key]) onTap(d, () => { Snd.marimba(658); d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); });
+        grid.appendChild(d);
+      });
+      const daily = document.createElement('div'); daily.className = 'album-note';
+      daily.textContent = tr('Daily adventures', 'Phiêu lưu mỗi ngày') + ' · ' + got + ' / ' + ART.STICKERS.length;
+      grid.appendChild(daily);
       ART.STICKERS.forEach((e, i) => {
         const d = document.createElement('div'); const has = i < got;
         d.className = 'stk' + (has ? '' : ' no'); d.innerHTML = `<span class="pic">${e}</span>`;
@@ -118,7 +174,7 @@
 
   /* ---------- Stage ---------- */
   function openStage(level) {
-    exitGame(true);
+    stopMat(); exitGame(true);
     menu.classList.add('hidden'); stage.classList.remove('hidden');
     gameEl.innerHTML = ''; gameEl.appendChild(ART.scene(level, true));
     const root = document.createElement('div'); root.className = 'run'; gameEl.appendChild(root);
@@ -129,6 +185,8 @@
   function exitGame(silent) {
     runId++;
     if (curApi) { curApi.cleanup(); curApi = null; }
+    stage.classList.remove('at-sunny');
+    $('#tip').classList.add('hidden');
     gameEl.innerHTML = ''; Voice.stop();
     if (!silent) { stage.classList.add('hidden'); menu.classList.remove('hidden'); renderMenu(); }
   }
@@ -240,9 +298,15 @@
   /* ---------- Hold to open the parent area ---------- */
   function gate(btn, ms, cb) {
     let t = null;
+    btn.addEventListener('keydown', e => {
+      if (e.key==='Enter' || e.key===' ') {
+        e.preventDefault();
+        if (!e.repeat) { btn.classList.add('holding'); t=setTimeout(()=>{btn.classList.remove('holding');t=null;cb()},ms); }
+      }
+    });
     btn.style.setProperty('--ms', ms + 'ms');
     btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.classList.add('holding'); t = setTimeout(() => { btn.classList.remove('holding'); t = null; cb(); }, ms); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => btn.addEventListener(ev, () => { clearTimeout(t); t = null; btn.classList.remove('holding'); }));
+    ['pointerup', 'pointercancel', 'pointerleave','keyup','blur'].forEach(ev => btn.addEventListener(ev, () => { clearTimeout(t); t = null; btn.classList.remove('holding'); }));
   }
   const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
   const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
@@ -266,6 +330,16 @@
   BE.askAdult = askAdult;
   BE.storeChanged = () => { if (!panel.classList.contains('hidden')) redrawPanel(); };
   gate($('#gear'), 2000, () => askAdult(openPanel));
+  let nudge = null;
+  $('#gear').addEventListener('click', () => {
+    if (!$('#adult').classList.contains('hidden')) return;
+    nudge?.remove();
+    const label = document.createElement('div');
+    nudge = label; label.className = 'matNudge'; label.setAttribute('role', 'status');
+    label.textContent = tr('Hold for 2 seconds', 'Giữ 2 giây để mở');
+    menu.appendChild(label);
+    setTimeout(() => label.remove(), 1800);
+  });
   gate($('#mbadge'), 2000, () => askAdult(openPanel));
   // a plain tap: the number question already keeps small children out, and a hidden "hold me" looked like a dead button
   $('#photoBtn').addEventListener('click', () => askAdult(() => { openPanel(); setTimeout(() => $('#phHead').scrollIntoView(), 60); }));
@@ -301,13 +375,17 @@
       <div class="row"><span>${tr('Level for today\'s adventure', 'Bậc cho cuộc phiêu lưu hôm nay')}</span>${seg('level', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']])}</div>
       <p class="note">${tr('The level moves up by itself when 80% of its things are recognised. You can also set it by hand.', 'Bậc tự tăng khi bé nhận ra 80% nội dung của bậc đó. Bạn cũng có thể chỉnh tay.')}</p>
       <h3>${tr('Settings', 'Cài đặt')}</h3>
-      ${'caches' in window && !isNative() ? `<div class="row"><button id="offlineBtn" class="btn">⬇ ${tr('Download everything to play without internet (15 MB)', 'Tải sẵn để chơi không cần mạng (15 MB)')}</button></div>` : ''}
+      <div class="row"><span>${tr('Home screen', 'Màn hình chính')}</span>${seg('menuStyle', [['sunny', tr('Play mat','Thảm chơi')],['classic', tr('Classic','Bản cũ')]])}</div>
+      <p class="note">${tr('Tap a toy to play, or drag it onto another toy to swap places. Tap Gecko for the daily adventure. In a scene, tap the speaker to repeat the question.', 'Chạm đồ chơi để mở, kéo sang đồ chơi khác để đổi chỗ. Chạm Tắc Kè để bắt đầu bài hôm nay. Trong mỗi cảnh, chạm loa để nghe lại câu hỏi.')}</p>
+      <div class="row"><button class="btn sm" id="resetMat">${tr('Restore toy positions','Đặt đồ chơi về chỗ cũ')}</button></div>
+      <div class="row"><span>${tr('Sound','Âm thanh')}</span>${seg('muted', [[false,tr('On','Bật')],[true,tr('Off','Tắt')]])}</div>
+      ${'caches' in window && !isNative() && !BE.asset && location.protocol.startsWith('http') ? `<div class="row"><button id="offlineBtn" class="btn">⬇ ${tr('Download everything to play without internet (20 MB)', 'Tải sẵn để chơi không cần mạng (20 MB)')}</button></div>` : ''}
       <div class="row"><span>${tr('Colours', 'Bộ màu')}</span>${seg('pal', Object.keys(ART.PALETTES).map(k => [k, tr(ART.PALETTES[k].name, ART.PALETTES[k].vi)]))}</div>
       <div class="row"><span>${tr('Volume', 'Âm lượng')}</span><input id="vol" type="range" min="0" max="100" value="${Math.round(S.volume * 100)}"></div>
       <div class="row"><span>${tr('Voice', 'Giọng đọc')}</span>${seg('voice', [[true, tr('On', 'Bật')], [false, tr('Off', 'Tắt')]])}</div>
-      <div class="row"><span>${tr('Play timer', 'Hẹn giờ chơi')}</span>${seg('timer', [[0, tr('Off', 'Tắt')], [10, '10'], [15, '15'], [20, '20']])}</div>
+      <div class="row"><span>${tr('Play timer', 'Hẹn giờ chơi')}</span>${seg('timer', [[0, tr('Off', 'Tắt')], [5, '5'], [10, '10'], [15, '15'], [20, '20']])}</div>
       <div class="row"><button id="testVoice" class="btn">🔊 ${tr('Test voice', 'Thử giọng')}</button><button id="resetTimer" class="btn">⏱ ${tr('Reset play time', 'Đặt lại giờ chơi')}</button><button id="fsBtn" class="btn">⛶ ${tr('Full screen', 'Toàn màn hình')}</button></div>
-      <p class="note"${isNative() ? ' hidden' : ''}>${!Voice.supported ? tr("This browser can't read text aloud.", 'Trình duyệt này không đọc được chữ thành tiếng.') : Voice.has('en') ? tr('An English voice is available on this device.', 'Máy này có giọng đọc tiếng Anh.') : tr('No English voice was found. On Android: Settings → Language → Text-to-speech. On iPhone: Settings → Accessibility → Spoken Content → Voices.', 'Chưa thấy giọng tiếng Anh. Android: Cài đặt → Ngôn ngữ → Chuyển văn bản thành giọng nói. iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói.')}</p>
+      <p class="note"${isNative() ? ' hidden' : ''}>${Voice.recorded() ? tr('The English recordings are ready. Your device can read any missing lines.', 'Đã có âm thanh tiếng Anh. Máy có thể dùng giọng đọc dự phòng nếu thiếu tệp.') : !Voice.supported ? tr("This browser can't read text aloud.", 'Trình duyệt này không đọc được chữ thành tiếng.') : Voice.has('en') ? tr('An English voice is available on this device.', 'Máy này có giọng đọc tiếng Anh.') : tr('No English voice was found. On Android: Settings → Language → Text-to-speech. On iPhone: Settings → Accessibility → Spoken Content → Voices.', 'Chưa thấy giọng tiếng Anh. Android: Cài đặt → Ngôn ngữ → Chuyển văn bản thành giọng nói. iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói.')}</p>
       <details><summary>${tr('How Little Play English teaches', 'Little Play English dạy như thế nào')}</summary><ul class="why">
         <li><b>${tr('A person is the teacher, the screen is the bridge.', 'Người thật là thầy, màn hình là cây cầu.')}</b> ${tr('Research on babies learning sounds of a new language found live interaction works and passive screen listening does not. So every activity has a 👪 card with something to say together, and every adventure ends with a one-minute mission away from the screen.', 'Nghiên cứu về trẻ nhỏ học âm của ngôn ngữ mới cho thấy tương tác với người thật có hiệu quả còn nghe thụ động qua màn hình thì không. Vì vậy mỗi hoạt động có thẻ 👪 gợi ý câu để cùng nói, và mỗi cuộc phiêu lưu kết thúc bằng một nhiệm vụ 1 phút ngoài màn hình.')}</li>
         <li><b>${tr('Five levels, one ladder.', 'Năm bậc, một chiếc thang.')}</b> ${tr('Hear and touch → point and move → short sentences → syllables, rhymes and letters → reading and stories.', 'Nghe và chạm → chỉ và làm → câu ngắn → âm tiết, vần, chữ cái → đọc và truyện.')}</li>
@@ -317,6 +395,7 @@
       </ul></details>
       <details><summary>${tr('Credits and honest limits', 'Ghi công và giới hạn')}</summary>
         <p class="note">${tr('Pictures: drawn for this app, with AI assistance. Voice: computer-generated with Kokoro-82M (Apache-2.0), voice "af_heart"; letter sounds are approximate. Progress is saved only on this device and is never sent anywhere. © 2026 Oriziro.', 'Hình: được vẽ riêng cho app này, có AI hỗ trợ. Giọng đọc: do máy tạo bằng Kokoro-82M (Apache-2.0), giọng "af_heart"; âm của chữ cái chỉ gần đúng. Tiến bộ chỉ lưu trên máy này, không gửi đi đâu. © 2026 Oriziro.')}</p>
+        <p class="note">${tr('Sunny Hills art and 18 field recordings from Little Play. Additional speech uses CMU Flite (SLT).', 'Tranh Sunny Hills và 18 âm thanh thực địa từ Little Play. Các câu đọc bổ sung dùng CMU Flite (SLT).')}</p>
         <p class="note"><a href="https://6h30.github.io/little-play-english/privacy.html" target="_blank" rel="noopener">${tr('Privacy policy', 'Chính sách quyền riêng tư')}</a></p></details>
       <div class="row"><span>${tr('Progress', 'Tiến bộ')}</span><button id="resetProg" class="btn">↺ ${tr('Start over', 'Làm lại từ đầu')}</button></div>`;
   }
@@ -327,6 +406,7 @@
     if (b.hasAttribute('data-store')) { BE.openStore(); return; }
     if (b.id === 'offlineBtn') { downloadAll(b); return; }
     if (b.id === 'testVoice') { Snd.unlock(); Voice.say('Hello! Let us learn English together!'); return; }
+    if (b.id === 'resetMat') { delete S.matOrder; BE.save(); b.textContent = tr('Done', 'Đã đặt lại'); return; }
     if (b.id === 'resetTimer') { playSec = 0; return; }
     if (b.id === 'fsBtn') { const d = document.documentElement; try { if (document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen || d.webkitRequestFullscreen || function () { }).call(d); } catch (_) { } return; }
     if (b.id === 'resetProg') { if (b.dataset.sure) { M.reset(); renderPanel(); } else { b.dataset.sure = 1; b.textContent = tr('Tap again to confirm', 'Chạm lần nữa để xác nhận'); } return; }
@@ -336,6 +416,7 @@
       const key = sg.dataset.key, v = b.dataset.v;
       S[key] = v === 'true' ? true : v === 'false' ? false : (isNaN(+v) ? v : +v);
       if (key === 'level') { mapLevel = S.level; }
+      if (key === 'muted') { Voice.stop(); Snd.vol(S.volume); }
       if (key === 'pal') repaint();
       BE.save(); renderPanel();
     }
@@ -357,6 +438,9 @@
   async function downloadAll(btn) {
     btn.disabled = true;
     try {
+      if (!('serviceWorker' in navigator)) throw new Error('offline unavailable');
+      await Promise.race([navigator.serviceWorker.ready, new Promise((_,reject) => setTimeout(() => reject(new Error('offline unavailable')), 12000))]);
+      if (!navigator.serviceWorker.controller) throw new Error('reload required');
       const [v, p] = await Promise.all(['voice/index.json', 'img/index.json'].map(u => fetch(u).then(r => r.json())));
       const list = [...new Set(Object.values(v))].map(f => 'voice/' + f + '.mp3').concat([...new Set(Object.values(p))].map(f => 'img/' + f), Object.keys(BE.GECKO).map(k => 'img/tk_' + k + '.webp'), ['back', 'box', 'stand', 'cat'].map(n => 'img/v_ps_' + n + '.webp'));
       let done = 0, failed = 0;
@@ -370,12 +454,12 @@
       await Promise.all([worker(), worker(), worker(), worker()]);
       btn.textContent = failed ? tr(`Done, ${failed} files missed. Tap to retry.`, `Xong, còn thiếu ${failed} tệp. Chạm để thử lại.`) : tr('✓ Ready to play without internet', '✓ Đã sẵn sàng chơi không cần mạng');
       btn.disabled = !failed;
-    } catch (e) { btn.disabled = false; btn.textContent = tr('No internet. Tap to retry.', 'Không có mạng. Chạm để thử lại.'); }
+    } catch (e) { btn.disabled = false; btn.textContent = tr('Check your connection, reload and try again.', 'Kiểm tra kết nối, tải lại trang và thử lại.'); }
   }
 
   /* ---------- Play timer ---------- */
   setInterval(() => {
-    if (stage.classList.contains('hidden') || document.hidden) return;
+    if (stage.classList.contains('hidden') || document.hidden || !panel.classList.contains('hidden')) return;
     playSec++;
     if (S.timer > 0 && playSec >= S.timer * 60) showBye();
   }, 1000);
@@ -389,13 +473,20 @@
     bye.querySelector('.sleeper').innerHTML = ART.bubi('sleep');
     $('#tipTitle').innerHTML = ART.bubi('', 'mini') + '<span>Play together · Chơi cùng bé</span>';
   }
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !$('#adult').classList.contains('hidden') || !panel.classList.contains('hidden') || !bye.classList.contains('hidden')) return;
+    if (!$('#tip').classList.contains('hidden')) $('#tip').classList.add('hidden');
+    else if (stage.classList.contains('at-sunny')) exitGame(false);
+  });
   function boot() {
+    if (!S.menuStyle) S.menuStyle = 'sunny';
+    if (S.muted === undefined) S.muted = false;
     ART.dressButtons();
     $('#tipTitle').innerHTML = ART.bubi('', 'mini') + '<span>Play together · Chơi cùng bé</span>';
     // time-is-up screen: a night sky and Bubi asleep
     bye.querySelector('.moon').outerHTML = `<div class="sleeper">${ART.bubi('sleep')}</div>`;
     bye.insertBefore(ART.scene(4), bye.firstChild);
-    if (S.plang === 'vi') { bye.querySelector('.bye-text').innerHTML = 'Chơi vậy là đủ rồi!<br>Hẹn gặp lại bé nhé.'; $('#byeResume').firstChild.textContent = 'Phụ huynh: chơi tiếp (giữ 2 giây)'; }
+
     // loading screen until the 3D pictures are in (never longer than 3.5 s)
     const splash = $('#splash'), born = performance.now();
     splash.innerHTML = ART.bubi('wave') + logoHtml();
@@ -403,7 +494,7 @@
     document.addEventListener('pics-ready', gone, { once: true }); setTimeout(gone, 3500);
     renderMenu();
     if (isNative()) { document.documentElement.classList.add('native'); try { window.Capacitor.Plugins.StatusBar.hide(); } catch (e) { } }
-    else if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+    else if (!BE.asset && location.protocol.startsWith('http') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
   }
   boot();
 })();

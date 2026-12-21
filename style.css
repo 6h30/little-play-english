@@ -183,3 +183,7 @@ summary { font-weight: 800; cursor: pointer; padding: 8px 0; }
 .pc { font-size: 13px; font-weight: 800; text-align: right; }
 
 #stage .prompt { right: calc(var(--sr) + 72px); }
+
+/* Fonts shared with Little Play · Sunny Hills */
+@font-face{font-family:Round;src:url('sunny/Round.ttf') format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:Story;src:url('sunny/Story.ttf') format('truetype');font-weight:700;font-style:italic;font-display:swap}

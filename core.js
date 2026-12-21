@@ -48,7 +48,7 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
       try { ctx = new AC(); } catch (e) { return false; }
-      master = ctx.createGain(); master.gain.value = S.volume;
+      master = ctx.createGain(); master.gain.value = S.muted ? 0 : S.volume;
       const comp = ctx.createDynamicsCompressor();
       master.connect(comp); comp.connect(ctx.destination);
       noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -61,7 +61,7 @@
       if (ctx.state !== 'running') ctx.resume();
       
     }
-    function vol(v) { if (master) master.gain.value = v; }
+    function vol(v) { if (master) master.gain.value = S.muted ? 0 : v; }
     function tone(f, o = {}) {
       if (!ctx || ctx.state !== 'running') return;
       const t = ctx.currentTime + (o.at || 0), dur = o.dur || 0.4;
@@ -168,8 +168,8 @@
     }
     function playFile(id, fin) {
       try {
-        au.onended = fin; au.onerror = fin;
-        au.src = 'voice/' + id + '.mp3'; au.volume = Math.min(1, S.volume + 0.2);
+        au.onended = () => fin(false); au.onerror = () => fin(true);
+        au.src = 'voice/' + id + '.mp3'; au.volume = S.volume;
         const p = au.play(); if (p && p.catch) p.catch(() => fin(true));
         return true;
       } catch (e) { return false; }
@@ -181,24 +181,31 @@
         const est = Math.max(600, text.length * 85 + 350) / (o.rate || 0.8);
         let done = false;
         const fin = () => { if (!done) { done = true; if (my === token) document.body.classList.remove('speaking'); res(); } };
-        if (S.voice && text) document.body.classList.add('speaking');
+        if (S.voice && text && !S.muted && S.volume > 0) document.body.classList.add('speaking');
         try { au.pause(); } catch (e) { }
-        if (S.voice && text && files[keyOf(text, o)]) {
-          let failed = false;
-          if (playFile(files[keyOf(text, o)], err => { if (err === true) { failed = true; } fin(); })) { setTimeout(fin, est + 4000); return; }
+        au.onended = au.onerror = null;
+        if (ok) try { speechSynthesis.cancel(); } catch (e) { }
+        if (S.muted || !S.voice || !text || S.volume <= 0) { setTimeout(fin, 200); return; }
+        let fallbackStarted = false;
+        function fallback() {
+          if (fallbackStarted || done) return;
+          fallbackStarted = true;
+          if (!ok || my !== token) { fin(); return; }
+          try {
+            const u = new SpeechSynthesisUtterance(text);
+            const lg = o.lang || 'en';
+            u.lang = lg === 'vi' ? 'vi-VN' : 'en-US';
+            const v = find(lg); if (v) u.voice = v;
+            u.rate = o.rate || 0.8; u.pitch = 1.12; u.volume = S.volume;
+            u.onend = fin; u.onerror = fin;
+            speechSynthesis.speak(u);
+            setTimeout(fin, est + 1500);
+          } catch (e) { setTimeout(fin, 200); }
         }
-        if (!ok || !S.voice || !text) { setTimeout(fin, 200); return; }
-        try {
-          speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(text);
-          const lg = o.lang || 'en';
-          u.lang = lg === 'vi' ? 'vi-VN' : 'en-US';
-          const v = find(lg); if (v) u.voice = v;
-          u.rate = o.rate || 0.8; u.pitch = 1.12; u.volume = Math.min(1, S.volume + 0.2);
-          u.onend = fin; u.onerror = fin;
-          speechSynthesis.speak(u);
-          setTimeout(fin, est + 1500);
-        } catch (e) { setTimeout(fin, 200); }
+        const file = files[keyOf(text, o)];
+        if (file && playFile(file, failed => failed ? fallback() : fin())) {
+          setTimeout(fin, est + 4000);
+        } else fallback();
       }).then(() => my === token);
     }
     // Say several lines one after another, with a small pause. Stops if something else speaks in between.
@@ -207,7 +214,9 @@
         const t = typeof l === 'string' ? { t: l } : l;
         const still = await say(t.t, t);
         if (!still) return false;
+        const current = token;
         await new Promise(r => setTimeout(r, gap == null ? 250 : gap));
+        if (current !== token) return false;
       }
       return true;
     }
@@ -346,11 +355,11 @@
       el = document.createElement('div'); el.className = 'prompt';
       el.innerHTML = (BE.ART ? BE.ART.bubi('', 'mini') : '') + '<span class="pt"></span><button class="say" aria-label="Hear it again">' + (BE.ART ? BE.ART.icon('speaker') : '🔊') + '</button>';
       root.appendChild(el);
-      el.querySelector('.say').addEventListener('pointerup', () => Voice.say(el.dataset.t));
+      BE.tap(el.querySelector('.say'), () => Voice.say(el.dataset.t));
     }
     el.dataset.t = o.say || text; el.querySelector('.pt').textContent = text;
     el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
-    if (!o.silent) setTimeout(() => Voice.say(el.dataset.t), 250);
+    if (!o.silent) setTimeout(() => { if (el.isConnected) Voice.say(el.dataset.t); }, 250);
     return el;
   };
 

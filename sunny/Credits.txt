@@ -1,0 +1,59 @@
+Âm thanh · Field recordings
+Tiếng tắc kè do Richard Ling thu, thuộc phạm vi công cộng. Các đoạn thu khác được ghi là CC0 trên Freesound, trích từ K. J. Piczak, ESC-50 (2015), DOI 10.7910/DVN/YDEPUT. Đã cắt ngắn, lọc tạp âm thấp, cân bằng âm lượng và đổi sang MP3.
+
+Mèo con · cat meow (https://freesound.org/people/tuberatanka/sounds/110011/) by tuberatanka
+2-110011-A-5.wav · 0–1.1 s
+
+Cún con · Dog Bark 4.wav (https://freesound.org/people/esperri/sounds/118964/) by esperri
+2-118964-A-0.wav · 0–1.25 s
+
+Bò sữa · Cow mooing in south of France (Limousin) (https://freesound.org/people/felix.blume/sounds/163727/) by felix.blume
+3-163727-A-3.wav · 0–2.12 s
+
+Cừu non · Sheep_in_field.aiff (https://freesound.org/people/zwier/sounds/200329/) by zwier
+5-200329-A-8.wav · 0.94–3.39 s
+
+Heo con · Pig_Grunts_Snorts_Breathing_Hackney_City_Farm.wav (https://freesound.org/people/tompallant/sounds/257858/) by tompallant
+3-257858-A-2.wav · 0.12–1.6 s
+
+Gà trống · Rooster - Crow 2 - 96kHz.wav (https://freesound.org/people/JarredGibb/sounds/233160/) by JarredGibb
+5-233160-A-1.wav · 0.11–2.22 s
+
+Còi ô tô · honk2.mp3 (https://freesound.org/people/genel/sounds/178402/) by genel
+4-178402-A-43.wav · 0–1.98 s
+
+Xe cảnh sát · police.wav (https://freesound.org/people/guitarguy1985/sounds/70936/) by guitarguy1985
+2-70936-A-42.wav · 0–2.92 s
+
+Xe tải · Diesel Truck Idling Front.wav (https://freesound.org/people/ibirdfilm/sounds/128160/) by ibirdfilm
+3-128160-A-44.wav · 0.77–3.53 s
+
+Tàu hỏa · Train passing by in the desert. Close recording. (California, USA) (https://freesound.org/people/felix.blume/sounds/136451/) by felix.blume
+3-136451-A-45.wav · 0.85–3.97 s
+
+Trực thăng · helicopter1.wav (https://freesound.org/people/dwareing/sounds/181071/) by dwareing
+1-181071-A-40.wav · 0.4–3.6 s
+
+Máy bay · Airliner Flyby.wav (https://freesound.org/people/mffm/sounds/235956/) by mffm
+5-235956-A-47.wav · 1.03–4.79 s
+
+Tắc kè · Mating call of a male Tokay gecko (Gekko gecko) · Richard Ling · Public domain · https://commons.wikimedia.org/wiki/File:Mating_call_of_a_male_Tokay_gecko_(Gekko_gecko).ogg
+Wikimedia Commons · 10.78–12.48 s
+
+Dế mèn · crickets.wav (https://freesound.org/people/Sclolex/sounds/210540/) by Sclolex
+5-210540-A-13.wav · 0.6–3.4 s
+
+Ếch · file0306_pond_frog_bird_3.wav (https://freesound.org/people/maphill/sounds/187201/) by maphill
+5-187201-A-4.wav · 0.9–4.34 s
+
+Gà mái · Polish hen cackling.wav (https://freesound.org/people/eksaa/sounds/232495/) by eksaa
+4-232495-A-6.wav · 0–1.89 s
+
+Chim nhỏ · bird chirps4.wav (https://freesound.org/people/keweldog/sounds/182795/) by keweldog
+4-182795-A-14.wav · 0.35–2.7 s
+
+Quạ · crow.wav (https://freesound.org/people/nigelcoop/sounds/75162/) by nigelcoop
+1-75162-A-9.wav · 0–1.88 s
+
+https://github.com/karolpiczak/ESC-50/blob/master/LICENSE
+https://creativecommons.org/publicdomain/zero/1.0/

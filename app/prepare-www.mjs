@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 
 const FILES = ['index.html', 'style.css', 'skin.css', 'core.js', 'data.js', 'engine.js', 'activities.js', 'canh.js', 'art.js', 'gecko.js',
-  'acts.js', 'games.js', 'shell.js', 'manifest.webmanifest', 'privacy.html', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'img', 'voice'];
+  'acts.js', 'games.js', 'fields.js', 'playmat.js', 'garden.js', 'sunny.css', 'sunny', 'shell.js', 'manifest.webmanifest', 'privacy.html', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'img', 'voice'];
 
 // a script added to index.html but not listed here would leave the app blank, so stop the build instead
 const html = fs.readFileSync('../index.html', 'utf8');
