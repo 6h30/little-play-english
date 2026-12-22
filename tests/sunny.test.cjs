@@ -38,7 +38,7 @@ test('Existing curriculum, pictures, voices and action frames',()=>{
   for(const k of Object.keys(BE.GECKO))assert.ok(fs.existsSync('img/tk_'+k+'.webp'));
   for(const [k] of A.entries){
     const d=G.scene(k);assert.equal(d.items.length,6);
-    for(const p of A.basics.concat(d.needs))assert.ok(fs.existsSync((/^(v_|tk_)/.test(p)?'img/':'sunny/')+p+'.webp'),p);
+    for(const p of A.basics.concat(d.needs))assert.ok(fs.existsSync(p==='mascot'?'sunny/gecko.png':(/^(v_|tk_)/.test(p)?'img/':'sunny/')+p+'.webp'),p);
     for(const it of d.items){
       assert.ok(voices[it.w]&&voices[it.ask],it.w);
       if(it.clip)assert.ok(fs.existsSync('sunny/'+it.clip+'.mp3'));
@@ -47,9 +47,12 @@ test('Existing curriculum, pictures, voices and action frames',()=>{
 });
 test('Matching hit areas for portrait, landscape, desktop, and compact tablets',()=>{
   for(const [w,h] of [[320,480],[320,568],[360,800],[390,844],[414,896],[568,320],[844,390],[1024,768],[768,1024],[1024,1024],[1366,768],[1440,900],[430,932],[1280,720]]){
-    const m=A.layout(w,h);
-    [...m.grid,...m.dock].forEach(({x,y},i)=>assert.equal(A.hit(m,x,y),i));
-    const z=m.grid[8];assert.equal(A.hit(m,z.x,z.y+Math.min(z.width,z.height)*.32),8);
+    for(const page of [0,1]){
+      const m=A.layout(w,h,page);
+      assert.equal(m.grid.length,4);
+      [...m.grid,...m.tabs,m.hero,...m.dock].forEach(z=>assert.equal(A.hit(m,z.x,z.y),z.id));
+      const z=m.hero;assert.equal(A.hit(m,z.x,z.y+Math.min(z.width,z.height)*.32),8);
+    }
     const l=G.geometry(w,h);
     for(const [key] of A.entries){
       for(const mode of [0,1,2]){

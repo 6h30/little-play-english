@@ -68,3 +68,45 @@ html #splash,html[data-pal] #splash {background:#ffe5ac url('sunny/paper.webp');
 }
 
 #menu .matNudge {position:absolute;z-index:6;top:calc(var(--st) + var(--softbtn) + 34px);right:calc(var(--sr) + 14px);padding:10px 16px;border-radius:26px;background:var(--pine);color:white;pointer-events:none}
+/* Quiet utility screens and independent rows for the title, age selector and topics. */
+#menu:not(.at-home) {background:#fff9e9;--bar:clamp(60px,10vmin,86px);--levels:clamp(60px,9vmin,73px)}
+#menu:not(.at-home) .scene {display:none}
+#menu:not(.at-home) .menu-title {color:var(--pine)!important;text-shadow:none!important;top:var(--st);height:var(--bar);display:flex;align-items:center;justify-content:center;padding:0 66px;font:700 clamp(17px,4.9vmin,31px)/1.08 Round,sans-serif}
+#menu:not(.at-home) #gear,#menu:not(.at-home) #menuBack {width:var(--softbtn);height:var(--softbtn);background:#f6ecd3;top:calc(var(--st) + (var(--bar) - var(--softbtn)) / 2)}
+#menu:not(.at-home) #gridwrap {top:calc(var(--st) + var(--bar) + 5px);bottom:calc(var(--sb) + 14px);overflow:hidden}
+#menu.at-map .levelbar {top:calc(var(--st) + var(--bar));left:var(--sl);right:var(--sr);height:var(--levels);align-items:center}
+#menu.at-map .levelbar .lvl {height:calc(var(--levels) - 6px);padding:1px 0;justify-content:center;border:2px solid transparent;transform:none;box-shadow:none;border-radius:16px;background:#f6edd8}
+#menu.at-map .levelbar .lvl.on {color:white;background:var(--pine)}
+#menu.at-map .levelbar .lvl b {width:auto;background:transparent;font-size:clamp(18px,4.6vmin,24px);height:auto;line-height:1.1}
+#menu.at-map .levelbar .lvl span {color:inherit}
+#menu.at-map #gridwrap {top:calc(var(--st) + var(--bar) + var(--levels) + 9px)}
+#menu.at-map #grid.map .card {border-radius:22%;background:#fffcf1;border:1.5px solid #eee0bd;box-shadow:0 3px 0 #ecdfc0}
+#menu.at-map #grid.map .card .ic {width:calc(var(--s)*.46);height:calc(var(--s)*.46);font-size:calc(var(--s)*.386)}
+#menu.at-map #grid.map .card .lb {max-height:none;line-height:1.1;margin-top:calc(var(--s)*.06)}
+#menu #grid.album {background:#fffdf4;box-shadow:none;border:2px solid #f2e7cf;border-radius:23px}
+#menu #grid.album .stk {transform:none}
+#menu #grid.games {display:grid;height:100%;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);max-width:1010px;gap:clamp(8px,2.3vmin,24px);justify-items:center;align-items:center}
+#menu #grid.games .pg-card {display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:stretch;justify-items:center;justify-content:stretch;gap:6px;padding:5%;border-radius:20%;border:0;width:100%;max-width:312px;height:min(94%,42vw,366px);box-shadow:none;background:#d5ebd2}
+#menu #grid.games .pg-card:nth-child(2){background:#ffdfc9}
+#menu #grid.games .pg-card:nth-child(3){background:#d8ebf5}
+#menu #grid.games .pg-pic {min-height:0;min-width:0;width:100%;height:100%;aspect-ratio:auto;container-type:size}
+#menu #grid.games .pg-pic .act {width:min(97cqh,92cqw);height:auto}
+#menu #grid.games .pg-name {font-size:clamp(15px,3.3vmin,25px)}
+#menu #grid.games .pk-mini {width:min(79cqh,84cqw)}
+#menu #grid.games .pk-mini .pic {font-size:min(39cqh,41cqw)}
+#menu #grid.games .bub-mini {width:min(90cqh,85cqw);gap:3cqh}
+#menu #grid.games .bub-mini i {font-size:min(27cqh,25cqw)}
+#stage:not(.at-sunny) .scene .deco {display:none}
+#stage:not(.at-sunny) .scene .ground {opacity:.55}
+#stage.at-sunny #home,#stage.at-sunny #tipBtn {left:auto;right:calc(var(--sr) + 9px)}
+#stage.at-sunny #home {right:auto;left:calc(var(--sl) + 9px)}
+@media(orientation:portrait) {
+ #menu #grid.games {grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));max-width:540px;gap:clamp(9px,2vh,24px);padding:1vh 0}
+ #menu #grid.games .pg-card {grid-template-columns:45% 1fr;grid-template-rows:minmax(0,1fr);height:100%;padding:4%;border-radius:12% / 24%;max-width:100%;align-items:center}
+ #menu #grid.games .pg-name {font-size:clamp(18px,5.2vmin,28px)}
+}
+@media(max-height:460px){
+ #menu:not(.at-home){--bar:53px;--levels:49px}
+ #menu.at-map .levelbar .lvl {height:44px;width:min(16vw,96px);flex-direction:row;gap:6px}
+ #menu.at-map #gridwrap {bottom:calc(var(--sb) + 8px)}
+}

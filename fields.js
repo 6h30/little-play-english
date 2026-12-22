@@ -10,23 +10,47 @@ function create(mode,c,art,reduce) {
  const village=mode==='village',zoo=mode!=='street',base=village?12:zoo?0:6;
  let w,h,v,small,kids=[],clock=0,held=null,hint=-1;
  function resize(W,H){
-  w=W;h=H;small=W/H<1.05;
+  // Each child has a fixed area for its idle pose, reaction and drag. The train
+  // occupies the entire bottom track. Birds share a perch, never a touch area.
+  w=W;h=H;small=W/H<1.1;
   v=min(w/(small?685:1270),h/(small?968:720));
   held=null;
-  const farm=small?
-   [[.249,.458,188],[.744,.453,195],[.758,.686,223],[.242,.686,209],[.31,.911,196],[.714,.916,196]]:
-   [[.17,.537,173],[.337,.837,198],[.484,.525,237],[.79,.511,201],[.628,.85,196],[.873,.794,163]];
-  const street=small?
-   [[.166,.64,198],[.485,.64,205],[.824,.64,216],[.62,.854,260],[.227,.32,228],[.766,.292,244]]:
-   [[.179,.642,216],[.492,.642,235],[.807,.642,252],[.572,.89,216],[.162,.306,214],[.824,.292,238]];
-  const rural=small?
-   [[.244,.653,214],[.244,.91,189],[.741,.899,222],[.748,.655,194],[.251,.398,168],[.743,.398,185]]:
-   [[.154,.695,208],[.373,.91,177],[.797,.91,214],[.502,.695,178],[.245,.39,145],[.788,.39,166]];
-  kids=(village?rural:zoo?farm:street).map(([x,y,size],n)=>{
-   let i=n+base,b=clips[i],width=size*v,hh=width*b[3]/b[2];
-   let fy=y*h;if(!zoo&&i===9)fy=h*.897;
-   return {i,x:x*w,y:fy,ox:x*w,oy:fy,w:width,h:hh,px:x*w,py:fy-hh/2,start:-100,no:-100,dx:0,dy:0}
-  });
+  const areas=[],margin=min(.03*w,.024*h);
+  const area=(n,x1,x2,y1,y2,size,foot,mid=(x1+x2)*.5)=>{
+    const i=n+base,p=clips[i],ratio=p[3]/p[2];
+    const l=x1*w+margin*.48,r=x2*w-margin*.48,t=y1*h,b=y2*h;
+    const width=min(size*v,(r-l)*.822,(b-t)*.794/ratio),hh=width*ratio;
+    const x=sat(mid*w,l+width*.56,r-width*.56),y=sat(foot*h,t+hh*1.11,b-hh*.075);
+    areas[n]={i,x,y,ox:x,oy:y,w:width,h:hh,px:x,py:y-hh/2,start:-100,no:-100,dx:0,dy:0,l,r,t,b};
+  };
+  if(!zoo){
+    area(4,0,.5,.014,.359,small?206:216,.298,.255);
+    area(5,.5,1,.014,.359,small?214:233,.288,.745);
+    for(let n=0;n<3;n++)area(n,n/3,(n+1)/3,.377,.665,[212,219,241][n],.624);
+    area(3,0,1,.679,.995,small?212:181,.899,.594);
+    const k=areas[3];k.ox=k.x=k.px=max(k.x,k.l+k.w*1.15);
+  }else if(village){
+    area(4,.025,.49,.032,.361,small?162:151,.336,.29);
+    area(5,.51,.975,.032,.361,small?175:159,.336,.71);
+    area(0,.046,.484,.376,.674,small?213:201,.652,small?.266:.31);
+    area(3,.516,.959,.376,.674,small?194:173,.652,small?.73:.654);
+    area(1,.05,.49,.687,.971,small?187:176,.925,small?.23:.32);
+    area(2,.54,.98,.687,.971,small?211:204,.919,.764);
+  }else{
+    const sizes=small?[181,197,222,197,185,171]:[164,181,216,189,186,152];
+    if(small){
+      [[0,1],[3,2],[4,5]].forEach((row,j)=>row.forEach((n,i)=>{
+        const y=.236+j*.244;
+        area(n,i*.5,(i+1)*.5,y,y+.237,sizes[n],y+.21,i?.726:.274);
+      }));
+    }else{
+      [[0,2,3],[1,4,5]].forEach((row,j)=>row.forEach((n,i)=>{
+        const y=.232+j*.357;
+        area(n,i/3,(i+1)/3,y,y+.338,sizes[n],y+.307,(j?[.18,.477,.799]:[.249,.521,.772])[i]);
+      }));
+    }
+  }
+  kids=areas;
 
  }
  function dot(x,y,a,b,col,angle=0){
@@ -42,25 +66,23 @@ function create(mode,c,art,reduce) {
  function star(x,y,r,col){
   path([[x,y-r],[x+r*.11,y-r*.13,x+r*.88,y],[x+r*.1,y+r*.12,x,y+r],[x-r*.1,y+r*.1,x-r*.88,y],[x-r*.12,y-r*.11,x,y-r]],col)
  }
- function show(i,x,y,width,tilt=0,flip=false){
-  let p=clips[i],hh=p[3]/p[2]*width;
-  c.save();c.translate(x,y);c.rotate(tilt);if(flip)c.scale(-1,1);
-  c.drawImage(art.friends,...p,-width/2,-hh/2,width,hh);c.restore()
- }
+
  function find(x,y){
   let best=1.06,p=null;
   for(const k of kids){
-   const d=hypot((x-k.px)/(k.w*.565),(y-k.py)/(k.h*.58));
+   if(x<k.l||x>k.r||y<k.t||y>k.b)continue;
+   const d=hypot((x-k.px)/max(22,k.w*.60),(y-k.py)/max(22,k.h*.61));
    if(d<best){best=d;p=k}
   }
-  if(!p&&!zoo&&abs(y-h*.823)<h*.072&&x<kids[3].px&&x>kids[3].px-kids[3].w*1.95)p=kids[3];
+  if(!p&&!zoo&&abs(y-kids[3].py)<kids[3].h*.5&&x<kids[3].px&&x>kids[3].px-kids[3].w*1.12)p=kids[3];
   return p
  }
  function move(x,y){
   if(!held)return;const {k,x:a,y:b}=held;
   if(!held.moved&&hypot(x-a,y-b)<7*v)return;
-  held.moved=true;k.x=sat(k.ox+x-a,k.w*.54,w-k.w*.54);
-  if(zoo||k.i>=10)k.y=sat(k.oy+y-b,zoo?max(k.h+h*.14,h*.4):h*.175,zoo?h*.924:h*.411)
+  held.moved=true;
+  k.x=sat(k.ox+x-a,k.l+k.w*(k.i===9?1.15:.55),k.r-k.w*.55);
+  if(zoo||k.i>=10)k.y=sat(k.oy+y-b,k.t+k.h*1.08,k.b-k.h*.08);
  }
  function up(){held=null}
  function step(dt){
@@ -76,20 +98,20 @@ function create(mode,c,art,reduce) {
   for(let i of [-1,1]){c.fillStyle='#635241';c.fillRect(0,y+i*7*v,w,6*v);c.fillStyle='#ead6ac';c.fillRect(0,y+i*7*v,w,1.7*v)}
  }
  function coach(k,x,y){
-  const b=k.w,flip=small?1:2;
+  const b=k.w,flip=1;
   for(let i=1;i<=flip;i++){
    const xx=x-b*(.80+(i-1)*.72),s=b*.638,ht=s*.41;
    rect(xx+s*.38,y-s*.214,s*.31,s*.074,3*v,'#6e492b');
    dot(xx-s*.29,y-s*.099,s*.103,s*.103,'#543b1f');dot(xx+s*.29,y-s*.099,s*.103,s*.103,'#543b1f');
    for(let j of [-1,1])dot(xx+s*.29*j,y-s*.099,s*.05,s*.05,'#fcb930');
-   show(i===1?0:4,xx,y-ht*1.58,s*.64,.036*sin(clock*2.3+i));
+
    rect(xx-s*.5,y-ht*1.34,s,ht,s*.084,i===1?'#168c82':'#e85b26');
    rect(xx-s*.52,y-ht*1.37,s*1.04,s*.075,s*.032,i===1?'#39b3a1':'#f5802f');
    star(xx,y-.79*ht,ht*.33,'#ffce42')
   }
-  if(!reduce)for(let j=0;j<4;j++){
+  if(!reduce&&clock-k.start<duration[k.i])for(let j=0;j<2;j++){
    const u=(j/4+clock*.41)%1;
-   c.save();c.globalAlpha=sin(u*PI)*.75;dot(x+b*(.27-u*.87),y-k.h*(.94+.49*u),b*(.024+.066*u),b*(.025+.061*u),cream);c.restore()
+   c.save();c.globalAlpha=sin(u*PI)*.75;dot(x+b*(.27-u*.87),y-k.h*(.90+.155*u),b*(.024+.066*u),b*(.025+.061*u),cream);c.restore()
   }
  }
  function paint(k){
@@ -116,7 +138,10 @@ function create(mode,c,art,reduce) {
    }else if(i===15){ang=-.15*abs(step);rise=b*(lifted?.12:.035*abs(step))}
    else{rise=amp*b*.17+(lifted?.12*b:0);ang=.088*step}
   }
-  let x=k.x+dx+swing,y=k.y-rise;let f=k.h*(1+.009*sin(t*2+i)+step*.023);
+  const f=k.h*(1+step*.012);
+  ang=sat(ang,-.082,.082);
+  let x=sat(k.x+dx+swing,k.l+b*(i===9?1.15:.596),k.r-b*.596);
+  let y=sat(k.y-rise,k.t+f*1.071,k.b-f*.061);
   k.px=x;k.py=y-f/2;
   if(village){
    if(i===14&&!reduce&&play){
@@ -132,23 +157,13 @@ function create(mode,c,art,reduce) {
   if(i<10)dot(x,k.y-2*v,b*.462,b*(i<6?.07:.042),i<6?'#576e243a':'#35424d44');
   if(i===9)coach(k,x,y);
   if(hint===i||play||lifted){
-   c.save();c.globalAlpha=hint===i?.41+.24*sin(clock*5):.47;
+   c.save();c.globalAlpha=hint===i?.64+.13*sin(t*5):.47;
    dot(x,y-f*.49,b*.56,f*.59,cream);end()
   }
   c.save();c.translate(x,y);c.rotate(ang);
   if((zoo&&[1,2,5].includes(i))||i===11)c.scale(-1,1);
   c.drawImage(i>=12?art.neighbors:art.friends,...clips[i],-b/2,-f,b,f);end();
-  if(i===7&&play)for(let j=-1;j<=1;j++){
-   let a=sin(t*17+j);star(x+v*29*j,y-f-v*(8+8*a),v*(11+4*a),j?cream:'#f4522e')
-  }
-  if(play||hint===i){
-   let u=reduce?0:sin(t*11);
-   for(const j of [-1,0,1]){
-    let side=x>w*.7?-1:1;let xx=x+side*b*.477,yy=y-f*.77;
-    path([[xx,yy+j*b*.07],[xx+side*(14+4*u)*v,yy+j*b*.119]],cream,5.2*v);
-    path([[xx,yy+j*b*.07],[xx+side*(14+4*u)*v,yy+j*b*.119]],rust,2.71*v)
-   }
-  }
+
  }
  function end(){c.restore()}
  function perches(){
@@ -178,12 +193,23 @@ function create(mode,c,art,reduce) {
   const bg=art.fields;
   let dw=max(w,min(h*1.98,w*(small?1.51:1.13)));
   if(village){
-   c.drawImage(art.village,(w-dw)*.5,0,dw,h);perches()
+   c.drawImage(art.village,(w-dw)*.5,0,dw,h);c.fillStyle='#fff8de26';c.fillRect(0,0,w,h);perches()
   }else if(small&&zoo){
    // Give the animals a strip of grass above the first row on portrait phones.
    c.drawImage(bg,1,78,1252,545,(w-dw)/2,0,dw,h)
   }else c.drawImage(bg,1,zoo?1:627,1252,zoo?622:625,(w-dw)/2,0,dw,h);
-  if(!zoo)rail();
+  if(!zoo){
+    // Let the second lane of the painted road give way to a separate railway.
+    const edge=h*.676;
+    c.save();c.beginPath();c.rect(0,edge,w,h-edge);c.clip();
+    c.fillStyle='#c5db7a';c.fillRect(0,edge,w,h-edge);
+    dot(w*.2,h*1.094,w*.91,h*.358,'#b8d172',.01);
+    dot(w*.824,h*1.042,w*.62,h*.304,'#cadd7f',-.02);
+    BE.Mat.paper(c,w,h,.43);
+    c.restore();
+    rail();
+  }
+  if(!village){c.fillStyle='#fff9de23';c.fillRect(0,0,w,h)}
   const order=kids.slice().sort((a,b)=>a.y-b.y);
   if(held?.moved){order.splice(order.indexOf(held.k),1);order.push(held.k)}
   order.forEach(paint);

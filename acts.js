@@ -30,5 +30,7 @@
   /* ---------- the gecko as the app's host (this takes the place of the drawn bubble character) ---------- */
   const MOOD = { cheer: 'jump', sleep: 'bed' };
   // the small one beside the question stays still, so it does not pull the eye away from the answers
-  ART.bubi = (mood, cls) => `<svg class="bubi ${mood || ''} ${cls || ''}" viewBox="0 0 200 200" aria-hidden="true"><g class="bubi-body">${strip(MOOD[mood] || 'wave', 6, 6, 188, !/\bmini\b/.test(cls || ''))}</g></svg>`;
+  ART.bubi = (mood, cls) => !MOOD[mood]
+    ? `<svg class="bubi ${mood||''} ${cls||''}" viewBox="0 0 200 200" aria-hidden="true"><image width="200" height="200" href="sunny/gecko.png"/></svg>`
+    : `<svg class="bubi ${mood || ''} ${cls || ''}" viewBox="0 0 200 200" aria-hidden="true"><g class="bubi-body">${strip(MOOD[mood] || 'wave', 6, 6, 188, !/\bmini\b/.test(cls || ''))}</g></svg>`;
 })();

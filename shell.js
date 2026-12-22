@@ -378,7 +378,7 @@
       <p class="note">${tr('The level moves up by itself when 80% of its things are recognised. You can also set it by hand.', 'Bậc tự tăng khi bé nhận ra 80% nội dung của bậc đó. Bạn cũng có thể chỉnh tay.')}</p>
       <h3>${tr('Settings', 'Cài đặt')}</h3>
       <div class="row"><span>${tr('Home screen', 'Màn hình chính')}</span>${seg('menuStyle', [['sunny', tr('Play mat','Thảm chơi')],['classic', tr('Classic','Bản cũ')]])}</div>
-      <p class="note">${tr('Tap a toy to play, or drag it onto another toy to swap places. Tap Gecko for the daily adventure. In a scene, tap the speaker to repeat the question.', 'Chạm đồ chơi để mở, kéo sang đồ chơi khác để đổi chỗ. Chạm Tắc Kè để bắt đầu bài hôm nay. Trong mỗi cảnh, chạm loa để nghe lại câu hỏi.')}</p>
+      <p class="note">${tr('Tap Outside or Inside to see four toys. Hold a toy, then drag it to swap places. Tap Gecko to play today. Tap the speaker to hear a question again.', 'Chọn Ngoài trời hoặc Trong nhà để xem bốn trò. Giữ rồi kéo một hình sang hình khác để đổi chỗ. Chạm Tắc Kè để chơi hôm nay. Chạm loa để nghe lại câu hỏi.')}</p>
       <div class="row"><button class="btn sm" id="resetMat">${tr('Restore toy positions','Đặt đồ chơi về chỗ cũ')}</button></div>
       <div class="row"><span>${tr('Sound','Âm thanh')}</span>${seg('muted', [[false,tr('On','Bật')],[true,tr('Off','Tắt')]])}</div>
       ${'caches' in window && !isNative() && !BE.asset && location.protocol.startsWith('http') ? `<div class="row"><button id="offlineBtn" class="btn">⬇ ${tr('Download everything to play without internet (20 MB)', 'Tải sẵn để chơi không cần mạng (20 MB)')}</button></div>` : ''}

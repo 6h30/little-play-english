@@ -29,6 +29,7 @@ function script(name){
  }
  if(name==='activities.js')sub('src="img/v_ps_${n}.webp"','src="${BE.asset(\'img/v_ps_\'+n+\'.webp\')}"');
  if(name==='acts.js')sub('href="img/tk_${key}.webp"','href="${BE.asset(\'img/tk_\'+key+\'.webp\')}"');
+ if(name==='acts.js')sub('href="sunny/gecko.png"','href="${BE.asset(\'sunny/gecko.png\')}"');
  new Script(s,{filename:name});
  return s.replaceAll('</script','<\\/script');
 }
