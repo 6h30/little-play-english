@@ -33,7 +33,7 @@
 
   /* ---------- Home, map of worlds and the sticker book ---------- */
   const spell = w => [...w].map(c => c === ' ' ? ' ' : `<span>${c}</span>`).join('');
-  const logoHtml = () => `<div class="logo" aria-label="Little Play English"><span class="l1" style="-webkit-text-stroke:0;color:inherit">${spell('Little Play')}</span><span class="l2" style="-webkit-text-stroke:0">${spell('English')}</span></div>`;
+  const logoHtml = () => `<div class="logo" role="img" aria-label="Little Play English"><img src="sunny/logo.webp" alt=""></div>`;
   const NAMES = ['lion', 'elephant', 'giraffe', 'monkey', 'rabbit', 'bear', 'frog', 'butterfly', 'bee', 'turtle', 'fish', 'duck', 'rocket', 'train', 'helicopter', 'boat', 'strawberry', 'watermelon', 'balloon', 'cake', 'teddy bear', 'kite', 'flower', 'bus'];
   let sceneKey = null;
   function menuScene(key) {
@@ -491,7 +491,7 @@
 
     // loading screen until the 3D pictures are in (never longer than 3.5 s)
     const splash = $('#splash'), born = performance.now();
-    splash.innerHTML = ART.bubi('wave') + logoHtml();
+    splash.innerHTML = logoHtml();
     const gone = () => { setTimeout(() => { splash.classList.add('gone'); setTimeout(() => splash.remove(), 400); }, Math.max(0, 700 - (performance.now() - born))); };
     document.addEventListener('pics-ready', gone, { once: true }); setTimeout(gone, 3500);
     renderMenu();

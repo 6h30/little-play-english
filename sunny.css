@@ -2,10 +2,9 @@
 html { --oat:#fff9e9; --pine:#194f46; --softbtn:clamp(44px,7.8vmin,60px) }
 html,body,button,input { font-family: Round, var(--round); }
 html #splash,html[data-pal] #splash {background:#ffe5ac url('sunny/paper.webp');background-blend-mode:multiply}
-#splash .logo {filter:none}
-#splash .logo span {color:#e85e26;-webkit-text-stroke:0}
-#splash .logo .l2 span {color:#125d51}
-#splash .logo .l2 {font-family:Story,Georgia,serif;font-style:italic}
+.logo {filter:none}
+.logo img {display:block;width:clamp(200px,52vmin,420px);height:auto;margin:0 auto}
+#splash .logo img {width:clamp(260px,70vmin,560px)}
 #menu.at-sunny,#stage.at-sunny,#menu.at-sunny #grid {background:var(--oat)}
 #menu.at-sunny #gridwrap,.run.sunnyArea {
   position:absolute;top:var(--st);bottom:var(--sb);left:var(--sl);right:var(--sr);margin:0;padding:0;overflow:hidden;

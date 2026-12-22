@@ -3,7 +3,6 @@
   'use strict';
   const { min,max,abs,sin,cos,hypot,PI,sqrt } = Math;
   const tau=2*PI, ink='#194f46', cream='#fff9e9', orange='#e45c2c';
-  const glyphs={"glyph0":[423,293,142,209,3,4],"glyph1":[556,348,90,140,174,4],"glyph2":[630,317,96,167,345,4],"glyph3":[717,315,93,167,516,4],"glyph4":[807,290,70,192,687,4],"glyph5":[870,345,112,137,858,4],"glyph6":[1008,284,131,203,1029,4],"glyph7":[1128,289,74,194,1200,4],"glyph8":[1191,345,124,126,1371,4],"glyph9":[1289,335,134,195,1542,4],"sub":[558,496,725,106]};
   const toys=[[12,45,351,291],[365,42,313,282],[690,38,266,275],[993,69,287,249],[1315,49,256,266],[34,363,286,256],[390,361,247,247],[667,350,294,264],[972,385,294,227],[1301,338,281,290],[41,669,303,244],[398,638,198,298],[660,652,280,267],[980,671,279,249],[1340,679,217,215]];
   const house=[[120,4,303,329],[562,66,388,250],[1120,4,302,333],[122,384,310,291],[594,351,312,328],[1069,371,371,298],[107,696,310,320],[585,700,356,315],[1050,736,424,248]];
 
@@ -77,16 +76,9 @@
     c.fillStyle=c.createPattern(assets.paper,'repeat');c.fillRect(0,0,w,h);c.restore();
   }
   function wordmark(c,x,y,w){
-    c.save();c.translate(x,y);c.scale(w/1000,w/1000);
-    for(let i=0;i<10;i++){
-      const [a,b,d,h,l,t]=glyphs['glyph'+i];c.drawImage(assets.logo,l,t,d,h,a-923,b-451,d,h);
-    }
-    text(c,'English',0,116,143,ink,588,true);
-    for(const f of [-1,1]){
-      line(c,'#ffb31e',17,257*f,117,345*f,102);
-      line(c,'#ffb31e',12,276*f,145,319*f,153);
-    }
-    c.restore();
+    const img=assets.logo; if(!img)return;
+    const lw=w*.88,lh=lw*img.height/img.width;
+    c.drawImage(img,x-lw/2,y-lh/2+w*.02,lw,lh);
   }
   // The same geometry drives the artwork, the focus rectangles and pointer input.
   // Keep the first four outdoor toys and the four indoor toys in separate spreads.
