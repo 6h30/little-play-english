@@ -1,4 +1,4 @@
-# Little Play English · Sunny Hills
+# Little Play English
 
 An English play mat for young children and their grown-ups. No ads, account or analytics. Progress and optional family photos stay in the browser on that device. The trial has yet to be tested with children.
 
@@ -21,6 +21,6 @@ The portable file bundles its own audio and pictures. A separate file or domain 
 
 ## Credits
 
-- © 2026 ORIZIRO. Gecko, the original learning activities, illustrations and animations were created for Little Play with AI assistance. The paper mat, watercolour art, field sounds and scene motion build on the supplied Little Play · Sunny Hills edition.
+- © 2026 ORIZIRO. Gecko, the original learning activities, illustrations and animations were created for Little Play with AI assistance. The paper mat, watercolour art, field sounds and scene motion build on the supplied Little Play scenery.
 - Original speech uses [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voice af_heart. The 27 additional prompts and words use CMU Flite voice SLT. If a recording cannot play, the device speech engine can supply a fallback.
 - [Field recording credits](sunny/Credits.txt) include the 18 original sound sources. [Baloo 2](sunny/OFL-baloo2.txt) and [Lora](sunny/OFL-lora.txt) are included under the SIL Open Font License. The existing [image license notice](img/LICENSE-fluent-emoji.txt) is retained.

@@ -397,7 +397,7 @@
       </ul></details>
       <details><summary>${tr('Credits and honest limits', 'Ghi công và giới hạn')}</summary>
         <p class="note">${tr('Pictures: drawn for this app, with AI assistance. Voice: computer-generated with Kokoro-82M (Apache-2.0), voice "af_heart"; letter sounds are approximate. Progress is saved only on this device and is never sent anywhere. © 2026 Oriziro.', 'Hình: được vẽ riêng cho app này, có AI hỗ trợ. Giọng đọc: do máy tạo bằng Kokoro-82M (Apache-2.0), giọng "af_heart"; âm của chữ cái chỉ gần đúng. Tiến bộ chỉ lưu trên máy này, không gửi đi đâu. © 2026 Oriziro.')}</p>
-        <p class="note">${tr('Sunny Hills art and 18 field recordings from Little Play. Additional speech uses CMU Flite (SLT).', 'Tranh Sunny Hills và 18 âm thanh thực địa từ Little Play. Các câu đọc bổ sung dùng CMU Flite (SLT).')}</p>
+        <p class="note">${tr('Scene art and 18 field recordings from Little Play. Additional speech uses CMU Flite (SLT).', 'Tranh cảnh và 18 âm thanh thực địa từ Little Play. Các câu đọc bổ sung dùng CMU Flite (SLT).')}</p>
         <p class="note"><a href="https://6h30.github.io/little-play-english/privacy.html" target="_blank" rel="noopener">${tr('Privacy policy', 'Chính sách quyền riêng tư')}</a></p></details>
       <div class="row"><span>${tr('Progress', 'Tiến bộ')}</span><button id="resetProg" class="btn">↺ ${tr('Start over', 'Làm lại từ đầu')}</button></div>`;
   }

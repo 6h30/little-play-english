@@ -1,4 +1,4 @@
-/* English play mat. Artwork, lettering and paper from Little Play · Sunny Hills. */
+/* English play mat. Artwork, lettering and paper from Little Play. */
 (function () {
   'use strict';
   const { min,max,abs,sin,cos,hypot,PI,sqrt } = Math;
